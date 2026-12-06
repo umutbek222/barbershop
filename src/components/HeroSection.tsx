@@ -54,7 +54,7 @@ export function HeroSection({ onOpenBooking }: HeroSectionProps) {
           {/* Right Column: Dominant 16:9 Architectural Hero Photograph */}
           <div className="lg:col-span-7 relative overflow-hidden rounded-sm border border-[#F4F1EA]/10 min-h-[280px] sm:min-h-[380px] lg:min-h-[480px]">
             <ResilientImage
-              src="/src/assets/images/hero_barbershop_bishkek_1796547595081.jpg"
+              src="src/assets/images/hero_barbershop_bishkek_1796547595081.jpg"
               alt="Бишкектеги УСТА премиум барбершобунун жаңгак жыгачынан жасалган интерьери"
               fallbackTitle="УСТА · Эркиндик 42"
               className="w-full h-full lg:h-full object-cover object-center"

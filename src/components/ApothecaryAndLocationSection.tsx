@@ -118,7 +118,7 @@ export function ApothecaryAndLocationSection({
 
             <div className="lg:col-span-6 overflow-hidden rounded-sm border border-[#F4F1EA]/10 bg-[#111113]">
               <ResilientImage
-                src="/src/assets/images/apothecary_grooming_bottles_1796547596615.jpg"
+                src="src/assets/images/apothecary_grooming_bottles_1796547596615.jpg"
                 alt="УСТА барбершобунун сакал майы жана чач глинасы"
                 fallbackTitle="УСТА Апотека"
                 className="w-full h-full min-h-[320px] object-cover"

@@ -145,7 +145,7 @@ export const BARBERS: BarberProfile[] = [
     experienceYears: 11,
     specialty: 'Классикалык кайчы кыркыруу жана бизнес-стиль',
     bio: 'Лондон менен Стамбулда квалификациясын жогорулаткан. Ар бир кардардын баш сөөгүнө жана чачтын табигый өсүү багытына карап узакка сакталуучу форма курат.',
-    image: '/src/assets/images/barber_master_azamat_1796547595193.jpg',
+    image: 'src/assets/images/barber_master_azamat_1796547595193.jpg',
     availableDays: 'Дүйшөмбү — Ишемби',
   },
   {
@@ -155,7 +155,7 @@ export const BARBERS: BarberProfile[] = [
     experienceYears: 7,
     specialty: 'Так фейд, текстуралуу кроп жана сакал архитектурасы',
     bio: 'Заманбап геометриялык өткөөлдөрдүн жана таза сызыктардын чебери. Кыска мөөнөттө күнүмдүк калыпка тез келүүчү чач жасалгаларды иштеп чыгат.',
-    image: '/src/assets/images/barber_master_daniyar_1796547595489.jpg',
+    image: 'src/assets/images/barber_master_daniyar_1796547595489.jpg',
     availableDays: 'Шейшемби — Жекшемби',
   },
   {
@@ -165,7 +165,7 @@ export const BARBERS: BarberProfile[] = [
     experienceYears: 14,
     specialty: 'Ысык сүлгү ритуалы жана узун чач формалары',
     bio: 'Устара менен иштөөнүн кылдат техникасын сактаган тажрыйбалуу уста. Анын сеанстары ызы-чуусуз, терең эс алуучу атмосферада өтөт.',
-    image: '/src/assets/images/barber_master_temirlan_1796547596188.jpg',
+    image: 'src/assets/images/barber_master_temirlan_1796547596188.jpg',
     availableDays: 'Дүйшөмбү — Жума',
   },
 ];

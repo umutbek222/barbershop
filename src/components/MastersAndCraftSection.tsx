@@ -95,7 +95,7 @@ export function MastersAndCraftSection({
             {/* Left: 4:3 Ritual Photograph */}
             <div className="lg:col-span-6 overflow-hidden rounded-sm border border-[#F4F1EA]/10 bg-[#0B0B0C]">
               <ResilientImage
-                src="/src/assets/images/ritual_hot_towel_shave_1796547595689.jpg"
+                src="src/assets/images/ritual_hot_towel_shave_1796547595689.jpg"
                 alt="Ысык сүлгү жана устара менен салттуу кыруу ритуалы"
                 fallbackTitle="Салттуу кыруу ритуалы"
                 className="w-full h-full min-h-[320px] object-cover"
