@@ -1,0 +1,6 @@
+{
+  "name": "УСТА — Бишкектеги премиум барбершоп",
+  "description": "Бишкектин жүрөгүндөгү эркектердин классикалык груминг үйү. Архитектуралык чач кыркыруу, сакал формалоо жана ысык сүлгү ритуалы.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
