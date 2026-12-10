@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Check, Copy, MapPin, Phone, Plus } from 'lucide-react';
 import { APOTHECARY_ITEMS, ApothecaryItem, formatKgs } from '../data/barbershop';
 import { ResilientImage } from './ResilientImage';
+import { Reveal, TiltCard } from './motion';
 
 interface ApothecaryAndLocationSectionProps {
   selectedProductIds: string[];
@@ -35,7 +36,7 @@ export function ApothecaryAndLocationSection({
       <section className="py-16 lg:py-24 bg-[#0B0B0C] border-b border-[#F4F1EA]/10">
         <div className="max-w-[1280px] mx-auto px-5 sm:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
-            <div className="lg:col-span-6 flex flex-col justify-between">
+            <Reveal className="lg:col-span-6 flex flex-col justify-between">
               <div>
                 <p className="text-[13px] text-[#C6A46C] tracking-wide mb-2">
                   Үйдө кам көрүү коллекциясы
@@ -114,16 +115,20 @@ export function ApothecaryAndLocationSection({
                   </button>
                 </div>
               )}
-            </div>
+            </Reveal>
 
-            <div className="lg:col-span-6 overflow-hidden rounded-sm border border-[#F4F1EA]/10 bg-[#111113]">
-              <ResilientImage
-                src="src/assets/images/apothecary_grooming_bottles_1796547596615.jpg"
-                alt="УСТА барбершобунун сакал майы жана чач глинасы"
-                fallbackTitle="УСТА Апотека"
-                className="w-full h-full min-h-[320px] object-cover"
-              />
-            </div>
+            <Reveal delay={0.1} className="lg:col-span-6">
+              <TiltCard max={6} className="rounded-sm">
+                <div className="h-full overflow-hidden rounded-sm border border-[#F4F1EA]/10 bg-[#111113]">
+                  <ResilientImage
+                    src="src/assets/images/apothecary_grooming_bottles_1796547596615.jpg"
+                    alt="УСТА барбершобунун сакал майы жана чач глинасы"
+                    fallbackTitle="УСТА Апотека"
+                    className="w-full h-full min-h-[320px] object-cover"
+                  />
+                </div>
+              </TiltCard>
+            </Reveal>
           </div>
         </div>
       </section>

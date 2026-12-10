@@ -1,5 +1,6 @@
 import { BARBERS, BarberProfile, TESTIMONIALS } from '../data/barbershop';
 import { ResilientImage } from './ResilientImage';
+import { Reveal, TiltCard } from './motion';
 
 interface MastersAndCraftSectionProps {
   onSelectBarber: (barber: BarberProfile) => void;
@@ -15,7 +16,7 @@ export function MastersAndCraftSection({
       {/* Masters Section */}
       <section id="masters" className="py-16 lg:py-24 bg-[#0B0B0C] border-b border-[#F4F1EA]/10">
         <div className="max-w-[1280px] mx-auto px-5 sm:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-12">
+          <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-12">
             <div className="max-w-xl">
               <p className="text-[13px] text-[#C6A46C] tracking-wide mb-2">
                 Чеберлер курамы
@@ -27,20 +28,21 @@ export function MastersAndCraftSection({
             <p className="text-[14px] text-[#A6A29A] max-w-sm">
               Ар бир уста жеке консультациядан баштап, форма узакка бузулбай сакталышына чейин жооп берет.
             </p>
-          </div>
+          </Reveal>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {BARBERS.map((barber) => (
+            {BARBERS.map((barber, i) => (
+              <Reveal key={barber.id} delay={i * 0.12}>
+              <TiltCard className="rounded-sm">
               <article
-                key={barber.id}
-                className="flex flex-col bg-[#111113] border border-[#F4F1EA]/10 rounded-sm overflow-hidden"
+                className="group/card flex flex-col h-full bg-[#111113] border border-[#F4F1EA]/10 rounded-sm overflow-hidden"
               >
                 <div className="aspect-[3/4] w-full overflow-hidden bg-[#141416] relative">
                   <ResilientImage
                     src={barber.image}
                     alt={`${barber.name} — ${barber.role}`}
                     fallbackTitle={barber.name}
-                    className="w-full h-full object-cover object-top transition-transform duration-300 hover:scale-[1.02]"
+                    className="w-full h-full object-cover object-top transition-transform duration-700 group-hover/card:scale-[1.05]"
                   />
                   <div
                     aria-hidden="true"
@@ -83,6 +85,8 @@ export function MastersAndCraftSection({
                   </div>
                 </div>
               </article>
+              </TiltCard>
+              </Reveal>
             ))}
           </div>
         </div>
@@ -93,7 +97,9 @@ export function MastersAndCraftSection({
         <div className="max-w-[1280px] mx-auto px-5 sm:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
             {/* Left: 4:3 Ritual Photograph */}
-            <div className="lg:col-span-6 overflow-hidden rounded-sm border border-[#F4F1EA]/10 bg-[#0B0B0C]">
+            <Reveal className="lg:col-span-6">
+            <TiltCard max={5} className="rounded-sm">
+            <div className="h-full overflow-hidden rounded-sm border border-[#F4F1EA]/10 bg-[#0B0B0C]">
               <ResilientImage
                 src="src/assets/images/ritual_hot_towel_shave_1796547595689.jpg"
                 alt="Ысык сүлгү жана устара менен салттуу кыруу ритуалы"
@@ -101,9 +107,11 @@ export function MastersAndCraftSection({
                 className="w-full h-full min-h-[320px] object-cover"
               />
             </div>
+            </TiltCard>
+            </Reveal>
 
             {/* Right: Ritual Details & Adjacent Proof */}
-            <div className="lg:col-span-6 flex flex-col justify-between gap-8">
+            <Reveal delay={0.15} className="lg:col-span-6 flex flex-col justify-between gap-8">
               <div>
                 <p className="text-[13px] text-[#C6A46C] tracking-wide mb-2">
                   Атмосфера жана стандарт
@@ -161,7 +169,7 @@ export function MastersAndCraftSection({
                   Сеанска орун брондоо
                 </button>
               </div>
-            </div>
+            </Reveal>
           </div>
         </div>
       </section>

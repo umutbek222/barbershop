@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { MotionConfig } from 'motion/react';
 import { ApothecaryAndLocationSection } from './components/ApothecaryAndLocationSection';
 import { BookingDrawer } from './components/BookingDrawer';
 import { Footer } from './components/Footer';
@@ -35,6 +36,7 @@ export default function App() {
   };
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="min-h-screen bg-[#0B0B0C] text-[#F4F1EA] flex flex-col">
       <Header
         onOpenBooking={() => setBookingOpen(true)}
@@ -68,5 +70,6 @@ export default function App() {
         onToggleProductId={handleToggleProductId}
       />
     </div>
+    </MotionConfig>
   );
 }

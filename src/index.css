@@ -36,3 +36,34 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* 3D tilt cards (see TiltCard in components/motion.tsx) */
+.tilt-card {
+  --rx: 0deg;
+  --ry: 0deg;
+  --gx: 50%;
+  --gy: 50%;
+  --glare: 0;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transform-style: preserve-3d;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
+  will-change: transform;
+}
+.tilt-card:hover {
+  transition-duration: 0.12s, 0.45s;
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(198, 164, 108, 0.25);
+}
+.tilt-glare {
+  opacity: var(--glare);
+  transition: opacity 0.4s ease;
+  background: radial-gradient(
+    circle at var(--gx) var(--gy),
+    rgba(244, 241, 234, 0.14),
+    rgba(198, 164, 108, 0.06) 35%,
+    transparent 65%
+  );
+  mix-blend-mode: screen;
+}
+.tilt-pop {
+  transform: translateZ(40px);
+}

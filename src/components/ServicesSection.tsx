@@ -6,6 +6,8 @@ import {
   ServiceItem,
   formatKgs,
 } from '../data/barbershop';
+import { motion, AnimatePresence } from 'motion/react';
+import { Reveal } from './motion';
 
 interface ServicesSectionProps {
   onSelectService: (service: ServiceItem) => void;
@@ -23,7 +25,7 @@ export function ServicesSection({ onSelectService }: ServicesSectionProps) {
     <section id="services" className="py-16 lg:py-24 bg-[#111113] border-b border-[#F4F1EA]/10">
       <div className="max-w-[1280px] mx-auto px-5 sm:px-8">
         {/* Section Header & Segmented Filter Controls */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-10 border-b border-[#F4F1EA]/10">
+        <Reveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-10 border-b border-[#F4F1EA]/10">
           <div className="max-w-xl">
             <p className="text-[13px] text-[#C6A46C] tracking-wide mb-2">
               Кызматтар жана баалар
@@ -59,18 +61,25 @@ export function ServicesSection({ onSelectService }: ServicesSectionProps) {
               );
             })}
           </div>
-        </div>
+        </Reveal>
 
         {/* Editorial Numbered Service List */}
         <div className="divide-y divide-[#F4F1EA]/10">
-          {filteredServices.map((service) => (
-            <div
+          <AnimatePresence mode="popLayout" initial={false}>
+          {filteredServices.map((service, i) => (
+            <motion.div
               key={service.id}
-              className="group py-6 sm:py-7 grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 items-center transition-colors duration-150"
+              layout
+              initial={{ opacity: 0, x: -24 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 24, transition: { duration: 0.2 } }}
+              viewport={{ once: true, margin: '0px 0px -8% 0px' }}
+              transition={{ duration: 0.6, delay: (i % 4) * 0.06, ease: [0.22, 1, 0.36, 1] }}
+              className="group relative py-6 sm:py-7 grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 items-center before:absolute before:left-0 before:top-0 before:h-px before:w-0 before:bg-[#C6A46C] hover:before:w-full before:transition-all before:duration-500"
             >
               {/* Index & Title */}
               <div className="md:col-span-5 flex items-baseline gap-4">
-                <span className="font-mono tabular-nums text-[13px] text-[#C6A46C] shrink-0">
+                <span className="font-mono tabular-nums text-[13px] text-[#C6A46C] shrink-0 transition-transform duration-300 group-hover:-translate-x-1">
                   {service.index}.
                 </span>
                 <div>
@@ -103,8 +112,9 @@ export function ServicesSection({ onSelectService }: ServicesSectionProps) {
                   Тандоо
                 </button>
               </div>
-            </div>
+            </motion.div>
           ))}
+          </AnimatePresence>
         </div>
       </div>
     </section>
