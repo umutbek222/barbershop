@@ -4,6 +4,7 @@ import {
   APOTHECARY_ITEMS,
   BARBERS,
   SERVICES,
+  SETTINGS,
   TIME_SLOTS,
   formatKgs,
   getUpcomingDays,
@@ -152,7 +153,7 @@ export function BookingDrawer({
         {/* Drawer Header */}
         <div className="sticky top-0 z-20 bg-[#0B0B0C]/95 backdrop-blur-md px-6 py-5 border-b border-[#F4F1EA]/10 flex items-center justify-between gap-4">
           <div>
-            <p className="text-[12px] text-[#C6A46C]">Эркиндик 42 · Бишкек</p>
+            <p className="text-[12px] text-[#C6A46C]">{SETTINGS.addressShort} · Бишкек</p>
             <h2
               id="booking-drawer-title"
               className="font-display text-2xl font-semibold text-[#F4F1EA]"

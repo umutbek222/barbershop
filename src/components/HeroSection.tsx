@@ -1,5 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import { ResilientImage } from './ResilientImage';
+import { SETTINGS } from '../data/barbershop';
 
 interface HeroSectionProps {
   onOpenBooking: () => void;
@@ -15,7 +16,7 @@ export function HeroSection({ onOpenBooking }: HeroSectionProps) {
           <div className="lg:col-span-5 flex flex-col justify-between py-2 lg:py-4">
             <div className="space-y-6">
               <div className="flex items-center gap-2 text-[13px] text-[#A6A29A] tracking-wide">
-                <span>Эркиндик бульвары 42</span>
+                <span>{SETTINGS.addressShort}</span>
                 <span aria-hidden="true">·</span>
                 <span>Бишкек</span>
               </div>
@@ -74,9 +75,9 @@ export function HeroSection({ onOpenBooking }: HeroSectionProps) {
         <div className="mt-10 lg:mt-12 grid grid-cols-2 lg:grid-cols-4 border-t border-b border-[#F4F1EA]/10 divide-y sm:divide-y-0 sm:divide-x divide-[#F4F1EA]/10">
           <div className="py-5 pr-4 lg:px-6 lg:first:pl-0">
             <div className="font-mono tabular-nums text-[20px] sm:text-[22px] font-medium text-[#F4F1EA]">
-              09:00 – 22:00
+              {SETTINGS.workHours}
             </div>
-            <div className="mt-1 text-[13px] text-[#A6A29A]">Дүйшөмбү — Жекшемби</div>
+            <div className="mt-1 text-[13px] text-[#A6A29A]">{SETTINGS.workDays}</div>
           </div>
           <div className="py-5 pl-4 lg:px-6">
             <div className="font-mono tabular-nums text-[20px] sm:text-[22px] font-medium text-[#F4F1EA]">

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Check, Copy, MapPin, Phone, Plus } from 'lucide-react';
-import { APOTHECARY_ITEMS, ApothecaryItem, formatKgs } from '../data/barbershop';
+import { APOTHECARY_ITEMS, ApothecaryItem, SETTINGS, formatKgs, telHref } from '../data/barbershop';
 import { ResilientImage } from './ResilientImage';
 
 interface ApothecaryAndLocationSectionProps {
@@ -16,7 +16,7 @@ export function ApothecaryAndLocationSection({
 }: ApothecaryAndLocationSectionProps) {
   const [copiedAddress, setCopiedAddress] = useState(false);
 
-  const addressText = 'Бишкек ш., Эркиндик бульвары, 42';
+  const addressText = SETTINGS.addressFull;
 
   const handleCopyAddress = async () => {
     try {
@@ -178,11 +178,9 @@ export function ApothecaryAndLocationSection({
                   <span>Дарек</span>
                 </div>
                 <div className="text-[15px] font-medium text-[#F4F1EA]">
-                  Эркиндик бульвары, 42
+                  {SETTINGS.addressShort}
                 </div>
-                <div className="text-[13px] text-[#A6A29A]">
-                  Биринчи кабат, жеке кире бериш · Бишкек 720040
-                </div>
+                <div className="text-[13px] text-[#A6A29A]">{SETTINGS.addressNote}</div>
               </div>
 
               <div className="space-y-2">
@@ -191,10 +189,10 @@ export function ApothecaryAndLocationSection({
                   <span>Администратор</span>
                 </div>
                 <a
-                  href="tel:+996555420800"
+                  href={telHref(SETTINGS.phone)}
                   className="block font-mono tabular-nums text-[15px] font-medium text-[#F4F1EA] hover:text-[#C6A46C] transition-colors"
                 >
-                  +996 (555) 420-800
+                  {SETTINGS.phoneDisplay}
                 </a>
                 <div className="text-[13px] text-[#A6A29A]">
                   WhatsApp жана түз чалуулар
@@ -205,12 +203,12 @@ export function ApothecaryAndLocationSection({
                 <div>
                   <span className="text-[#A6A29A]">Иш графиги: </span>
                   <span className="font-mono tabular-nums text-[#F4F1EA]">
-                    Күн сайын, 09:00 – 22:00
+                    {SETTINGS.workDays}, {SETTINGS.workHours}
                   </span>
                 </div>
                 <div>
                   <span className="text-[#A6A29A]">Төлөм: </span>
-                  <span className="text-[#F4F1EA]">Накталай, Visa/Mastercard, QR (MBank)</span>
+                  <span className="text-[#F4F1EA]">{SETTINGS.payment}</span>
                 </div>
               </div>
             </div>

@@ -1,3 +1,5 @@
+import { SETTINGS, telHref } from '../data/barbershop';
+
 export function Footer() {
   return (
     <footer className="bg-[#0B0B0C] border-t border-[#F4F1EA]/10 py-10">
@@ -7,9 +9,9 @@ export function Footer() {
             УСТА
           </span>
           <span aria-hidden="true">·</span>
-          <span>Бишкек ш., Эркиндик бульвары, 42</span>
+          <span>{SETTINGS.addressFull}</span>
           <span aria-hidden="true">·</span>
-          <span className="font-mono tabular-nums">09:00 – 22:00</span>
+          <span className="font-mono tabular-nums">{SETTINGS.workHours}</span>
         </div>
 
         <div className="flex flex-wrap items-center gap-6 text-[13px] text-[#A6A29A]">
@@ -19,8 +21,8 @@ export function Footer() {
           <a href="#masters" className="hover:text-[#F4F1EA] transition-colors">
             Усталар
           </a>
-          <a href="tel:+996555420800" className="font-mono tabular-nums hover:text-[#F4F1EA] transition-colors">
-            +996 (555) 420-800
+          <a href={telHref(SETTINGS.phone)} className="font-mono tabular-nums hover:text-[#F4F1EA] transition-colors">
+            {SETTINGS.phoneDisplay}
           </a>
           <span>© {new Date().getFullYear()} УСТА</span>
         </div>
