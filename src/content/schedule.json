@@ -2,8 +2,8 @@
   "busy": [
     {
       "date": "2026-12-20",
-      "barber": "Данияр Бектуров",
-      "allDay": false,
+      "barber": "Темирлан Осмонов",
+      "allDay": true,
       "times": [
         "10:00",
         "17:30",
