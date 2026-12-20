@@ -3,6 +3,7 @@ import barbersContent from '../content/barbers.json';
 import productsContent from '../content/products.json';
 import reviewsContent from '../content/reviews.json';
 import settingsContent from '../content/settings.json';
+import scheduleContent from '../content/schedule.json';
 
 export type ServiceCategory = 'all' | 'haircut' | 'beard' | 'ritual' | 'care';
 
@@ -53,6 +54,11 @@ export const SERVICE_CATEGORIES: { id: ServiceCategory; label: string }[] = [
 ];
 
 // Content is edited in the admin panel (/admin) and stored in src/content/*.json.
+
+/** The admin saves uploads as "/uploads/x.jpg"; the site lives under a sub-path, so make it relative. */
+function relativeUrl(url: string): string {
+  return /^https?:\/\//.test(url) ? url : url.replace(/^\/+/, '');
+}
 function slug(text: string, fallback: string): string {
   const s = text
     .toLowerCase()
@@ -92,7 +98,7 @@ export const BARBERS: BarberProfile[] = withIds(
   barbersContent.items as BarberProfile[],
   (b) => b.name,
   'barber',
-).map((b) => ({ ...b, experienceYears: Number(b.experienceYears) || 0 }));
+).map((b) => ({ ...b, image: relativeUrl(b.image), experienceYears: Number(b.experienceYears) || 0 }));
 
 export const APOTHECARY_ITEMS: ApothecaryItem[] = withIds(
   productsContent.items as ApothecaryItem[],
@@ -126,16 +132,53 @@ export function telHref(phone: string): string {
   return `tel:+${phone.replace(/\D/g, '')}`;
 }
 
-export const TIME_SLOTS: { time: string; occupiedFor?: string[] }[] = [
-  { time: '10:00' },
-  { time: '11:30', occupiedFor: ['daniyar'] },
-  { time: '13:00', occupiedFor: ['azamat'] },
-  { time: '14:30' },
-  { time: '16:00', occupiedFor: ['temirlan'] },
-  { time: '17:30' },
-  { time: '19:00', occupiedFor: ['azamat', 'daniyar'] },
-  { time: '20:30' },
-];
+/** Booking grid shown in the booking drawer. */
+export const TIME_SLOTS: string[] = ['10:00', '11:30', '13:00', '14:30', '16:00', '17:30', '19:00', '20:30'];
+
+interface BusyEntry {
+  date: string;
+  barber?: string;
+  allDay?: boolean;
+  times?: string[];
+  note?: string;
+}
+
+/** Busy times entered in the admin panel ("Занятое время"). */
+const BUSY: BusyEntry[] = ((scheduleContent as { busy?: BusyEntry[] }).busy ?? []).map((b) => ({
+  ...b,
+  date: String(b.date ?? '').slice(0, 10),
+  barber: (b.barber ?? '').trim(),
+  times: Array.isArray(b.times) ? b.times : [],
+}));
+
+/** True when this barber is busy at this date and time (an entry without a barber means everyone). */
+export function isBarberBusy(barber: BarberProfile, dateIso: string, time: string): boolean {
+  return BUSY.some(
+    (b) =>
+      b.date === dateIso &&
+      (!b.barber || b.barber === barber.name || b.barber === barber.id) &&
+      (b.allDay || b.times!.includes(time)),
+  );
+}
+
+/** True when the slot can't be booked: in the past, or the chosen barber (or every barber) is busy. */
+export function isSlotTaken(barberId: string, dateIso: string, time: string, now = new Date()): boolean {
+  if (dateIso === localIsoDate(now)) {
+    const [h, m] = time.split(':').map(Number);
+    if (h * 60 + m <= now.getHours() * 60 + now.getMinutes()) return true;
+  }
+  if (barberId === 'any') return BARBERS.every((b) => isBarberBusy(b, dateIso, time));
+  const barber = BARBERS.find((b) => b.id === barberId);
+  return barber ? isBarberBusy(barber, dateIso, time) : false;
+}
+
+/** WhatsApp number that receives bookings (digits only), or '' if not set in the admin panel. */
+export const BOOKING_WHATSAPP = String(SETTINGS.whatsapp ?? '').replace(/\D/g, '');
+
+export function localIsoDate(d: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
 
 export function formatKgs(amount: number): string {
   return `${amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} сом`;
@@ -163,7 +206,7 @@ export function getUpcomingDays(count = 6): { iso: string; weekday: string; dayL
   for (let i = 0; i < count; i++) {
     const d = new Date(base);
     d.setDate(base.getDate() + i);
-    const iso = d.toISOString().split('T')[0];
+    const iso = localIsoDate(d);
     const weekday = i === 0 ? 'Бүгүн' : i === 1 ? 'Эртең' : weekdaysKy[d.getDay()];
     const dayLabel = `${d.getDate()} ${monthsKy[d.getMonth()]}`;
     result.push({ iso, weekday, dayLabel });

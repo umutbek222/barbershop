@@ -4,10 +4,12 @@ import {
   APOTHECARY_ITEMS,
   BARBERS,
   SERVICES,
+  BOOKING_WHATSAPP,
   SETTINGS,
   TIME_SLOTS,
   formatKgs,
   getUpcomingDays,
+  isSlotTaken,
 } from '../data/barbershop';
 
 interface BookingDrawerProps {
@@ -22,7 +24,7 @@ interface BookingDrawerProps {
 }
 
 interface ConfirmedBooking {
-  code: string;
+  whatsappUrl: string;
   serviceTitle: string;
   barberName: string;
   dateLabel: string;
@@ -79,21 +81,13 @@ export function BookingDrawer({
   const productsSubtotal = selectedProducts.reduce((sum, item) => sum + item.priceKgs, 0);
   const totalKgs = activeService.priceKgs + productsSubtotal;
 
-  // Ensure selected time is available when switching barber
+  // Keep the selected time on a free slot when the barber or the day changes.
   useEffect(() => {
-    const currentSlot = TIME_SLOTS.find((slot) => slot.time === selectedTime);
-    if (
-      selectedBarberId !== 'any' &&
-      currentSlot?.occupiedFor?.includes(selectedBarberId)
-    ) {
-      const firstAvailable = TIME_SLOTS.find(
-        (slot) => !slot.occupiedFor?.includes(selectedBarberId),
-      );
-      if (firstAvailable) {
-        setSelectedTime(firstAvailable.time);
-      }
-    }
-  }, [selectedBarberId, selectedTime]);
+    if (!isOpen) return;
+    if (selectedTime && !isSlotTaken(selectedBarberId, selectedDateIso, selectedTime)) return;
+    const firstFree = TIME_SLOTS.find((time) => !isSlotTaken(selectedBarberId, selectedDateIso, time));
+    setSelectedTime(firstFree ?? '');
+  }, [isOpen, selectedBarberId, selectedDateIso, selectedTime]);
 
   if (!isOpen) return null;
 
@@ -110,23 +104,44 @@ export function BookingDrawer({
       setFormError('Байланыш номерин туура форматта киргизиңиз (+996 XXX XXX XXX).');
       return;
     }
+    if (!selectedTime || isSlotTaken(selectedBarberId, selectedDateIso, selectedTime)) {
+      setFormError('Бул күнү бош убакыт жок. Башка күндү же устаны тандаңыз.');
+      return;
+    }
 
     setFormError(null);
     const activeDay = days.find((d) => d.iso === selectedDateIso) ?? days[0];
-    const randomNum = Math.floor(1000 + Math.random() * 9000);
+    const barberName = activeBarber ? activeBarber.name : 'Биринчи бошогон уста';
+    const productNames = selectedProducts.map((p) => p.name);
+    const [y, mo, d] = selectedDateIso.split('-');
+    const message = [
+      'Саламатсызбы! Сайт аркылуу жазылуу:',
+      `Кызмат: ${activeService.title}`,
+      `Уста: ${barberName}`,
+      `Күнү жана убактысы: ${activeDay.weekday}, ${d}.${mo}.${y} · ${selectedTime}`,
+      `Аты-жөнү: ${trimmedName}`,
+      `Телефон: ${clientPhone.trim()}`,
+      `Суусундук: ${drink}`,
+      ...(productNames.length ? [`Каражаттар: ${productNames.join(', ')}`] : []),
+      `Жалпы сумма: ${formatKgs(totalKgs)}`,
+    ].join('\n');
+    const whatsappUrl = BOOKING_WHATSAPP
+      ? `https://wa.me/${BOOKING_WHATSAPP}?text=${encodeURIComponent(message)}`
+      : '';
 
     setConfirmed({
-      code: `USTA-${randomNum}`,
+      whatsappUrl,
       serviceTitle: activeService.title,
-      barberName: activeBarber ? activeBarber.name : 'Биринчи бошогон уста',
+      barberName,
       dateLabel: `${activeDay.weekday}, ${activeDay.dayLabel}`,
       time: selectedTime,
       clientName: trimmedName,
       clientPhone: clientPhone.trim(),
       drink,
       totalKgs,
-      productNames: selectedProducts.map((p) => p.name),
+      productNames,
     });
+    if (whatsappUrl) window.open(whatsappUrl, '_blank', 'noopener');
   };
 
   const handleReset = () => {
@@ -158,7 +173,7 @@ export function BookingDrawer({
               id="booking-drawer-title"
               className="font-display text-2xl font-semibold text-[#F4F1EA]"
             >
-              {confirmed ? 'Бронь ырасталды' : 'Сеанска жазылуу'}
+              {confirmed ? 'Арызыңыз даяр' : 'Сеанска жазылуу'}
             </h2>
           </div>
 
@@ -179,14 +194,34 @@ export function BookingDrawer({
               <div className="p-5 bg-[#111113] border border-[#C6A46C]/40 rounded-sm">
                 <div className="flex items-center gap-2 text-[13px] font-medium text-[#C6A46C]">
                   <Check className="w-4 h-4" aria-hidden="true" />
-                  <span>Сиздин убакыт ийгиликтүү сакталды</span>
+                  <span>
+                    {confirmed.whatsappUrl
+                      ? 'Акыркы кадам: арызды WhatsApp аркылуу жөнөтүңүз'
+                      : 'Жазылуу үчүн бизге чалыңыз'}
+                  </span>
                 </div>
-                <div className="mt-3 font-mono tabular-nums text-2xl font-semibold text-[#F4F1EA]">
-                  {confirmed.code}
-                </div>
-                <p className="mt-1 text-[13px] text-[#A6A29A]">
-                  Сеанстан 2 саат мурун SMS-эскертме жөнөтүлөт.
+                <p className="mt-2 text-[13px] text-[#A6A29A]">
+                  {confirmed.whatsappUrl
+                    ? 'Администратор убакытты текшерип, WhatsApp аркылуу ырастайт.'
+                    : `Телефон: ${SETTINGS.phoneDisplay}`}
                 </p>
+                {confirmed.whatsappUrl ? (
+                  <a
+                    href={confirmed.whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-4 min-h-[46px] w-full inline-flex items-center justify-center px-6 py-3 bg-[#C6A46C] hover:bg-[#D5B57E] text-[#0B0B0C] text-[14px] font-semibold rounded-sm transition-colors"
+                  >
+                    WhatsApp аркылуу жөнөтүү
+                  </a>
+                ) : (
+                  <a
+                    href={`tel:+${SETTINGS.phone.replace(/\D/g, '')}`}
+                    className="mt-4 min-h-[46px] w-full inline-flex items-center justify-center px-6 py-3 bg-[#C6A46C] hover:bg-[#D5B57E] text-[#0B0B0C] text-[14px] font-semibold rounded-sm transition-colors"
+                  >
+                    Чалуу
+                  </a>
+                )}
               </div>
 
               <dl className="divide-y divide-[#F4F1EA]/10 border-t border-b border-[#F4F1EA]/10 text-[14px]">
@@ -235,7 +270,7 @@ export function BookingDrawer({
               </dl>
 
               <p className="text-[13px] text-[#A6A29A]">
-                Дарек: Бишкек ш., Эркиндик бульвары, 42. Короодо унаа токтотуучу жай каралган.
+                Дарек: {SETTINGS.addressFull}.
               </p>
             </div>
 
@@ -358,19 +393,22 @@ export function BookingDrawer({
               <span className="block text-[13px] font-medium text-[#F4F1EA]">
                 4. Бош убакыттар
               </span>
+              {TIME_SLOTS.every((time) => isSlotTaken(selectedBarberId, selectedDateIso, time)) && (
+                <p className="text-[13px] text-[#A6A29A]">
+                  Бул күнү бош убакыт жок. Башка күндү же устаны тандаңыз.
+                </p>
+              )}
               <div className="grid grid-cols-4 gap-2">
-                {TIME_SLOTS.map((slot) => {
-                  const isOccupied =
-                    selectedBarberId !== 'any' &&
-                    slot.occupiedFor?.includes(selectedBarberId);
-                  const isSelected = selectedTime === slot.time && !isOccupied;
+                {TIME_SLOTS.map((time) => {
+                  const isOccupied = isSlotTaken(selectedBarberId, selectedDateIso, time);
+                  const isSelected = selectedTime === time && !isOccupied;
 
                   return (
                     <button
-                      key={slot.time}
+                      key={time}
                       type="button"
                       disabled={isOccupied}
-                      onClick={() => setSelectedTime(slot.time)}
+                      onClick={() => setSelectedTime(time)}
                       className={`min-h-[40px] px-2 py-2 font-mono tabular-nums text-[13px] rounded-sm border transition-colors ${
                         isOccupied
                           ? 'bg-[#0B0B0C] text-[#A6A29A]/35 border-[#F4F1EA]/5 line-through cursor-not-allowed'
@@ -379,7 +417,7 @@ export function BookingDrawer({
                             : 'bg-[#141416] text-[#F4F1EA] border-[#F4F1EA]/15 hover:border-[#C6A46C]/60 cursor-pointer'
                       }`}
                     >
-                      {slot.time}
+                      {time}
                     </button>
                   );
                 })}
