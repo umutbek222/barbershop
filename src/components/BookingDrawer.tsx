@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { CalendarDays, Check, ChevronLeft, ChevronRight, List, Users, X } from 'lucide-react';
+import { CalendarDays, Check, ChevronLeft, ChevronRight, List, Phone, Users, X } from 'lucide-react';
 import {
   APOTHECARY_ITEMS,
   BARBERS,
@@ -12,9 +12,22 @@ import {
   isBreakTime,
   isSlotTaken,
   localIsoDate,
+  INSTAGRAM_URL,
+  WHATSAPP_URL,
+  telHref,
 } from '../data/barbershop';
-import { useI18n, type UIKey } from '../i18n';
-import { WhatsAppIcon } from './BrandIcons';
+import { LangSwitcher, useI18n, type UIKey } from '../i18n';
+import { BrandBadge, WhatsAppIcon } from './BrandIcons';
+
+const MAP_QUERY =
+  Number.isFinite(SETTINGS.mapLat) && Number.isFinite(SETTINGS.mapLon)
+    ? `${SETTINGS.mapLat},${SETTINGS.mapLon}`
+    : SETTINGS.addressFull;
+const MAP_GOOGLE = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(MAP_QUERY)}`;
+const MAP_2GIS =
+  Number.isFinite(SETTINGS.mapLat) && Number.isFinite(SETTINGS.mapLon)
+    ? `https://2gis.kg/bishkek/geo/${SETTINGS.mapLon}%2C${SETTINGS.mapLat}?m=${SETTINGS.mapLon}%2C${SETTINGS.mapLat}%2F17`
+    : `https://2gis.kg/bishkek/search/${encodeURIComponent(SETTINGS.addressFull)}`;
 import { BarberAvatar } from './Initials';
 
 interface BookingDrawerProps {
@@ -26,6 +39,8 @@ interface BookingDrawerProps {
   onChangeBarberId: (id: string) => void;
   selectedProductIds: string[];
   onToggleProductId: (id: string) => void;
+  /** Показать как целую страницу (без затемнения и кнопки «закрыть»). */
+  page?: boolean;
 }
 
 interface ConfirmedBooking {
@@ -63,6 +78,7 @@ export function BookingDrawer({
   onChangeBarberId,
   selectedProductIds,
   onToggleProductId,
+  page = false,
 }: BookingDrawerProps) {
   const { t, p, weekday, dayLabel, duration, monthName, weekHeaders } = useI18n();
 
@@ -94,7 +110,7 @@ export function BookingDrawer({
   }, [isOpen]);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || page) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
@@ -105,7 +121,7 @@ export function BookingDrawer({
       window.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = originalOverflow;
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, page]);
 
   const freeSlots = (barberId: string, iso: string) => TIME_SLOTS.filter((tm) => !isSlotTaken(barberId, iso, tm));
   const nearestFor = (barberId: string) => {
@@ -115,6 +131,11 @@ export function BookingDrawer({
     }
     return null;
   };
+
+  // На странице: при переходе между экранами — наверх.
+  useEffect(() => {
+    if (page) window.scrollTo({ top: 0 });
+  }, [page, screen, confirmed]);
 
   // Если выбранное время стало занятым (сменили мастера) — сбрасываем.
   useEffect(() => {
@@ -211,12 +232,29 @@ export function BookingDrawer({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-labelledby="booking-drawer-title">
-      <div onClick={onClose} aria-hidden="true" className="fixed inset-0 bg-black/40 backdrop-blur-xs" />
+    <div
+      className={page ? 'min-h-[100svh] bg-[#EDEDED] flex justify-center' : 'fixed inset-0 z-50 flex justify-end'}
+      {...(page ? {} : { role: 'dialog', 'aria-modal': true })}
+      aria-labelledby="booking-drawer-title"
+    >
+      {!page && <div onClick={onClose} aria-hidden="true" className="fixed inset-0 bg-black/40 backdrop-blur-xs" />}
 
-      <div className="relative z-10 w-full max-w-[480px] bg-white h-full flex flex-col">
+      <div
+        className={
+          page
+            ? 'relative w-full max-w-[480px] min-h-[100svh] bg-white flex flex-col sm:shadow-[0_0_40px_rgba(0,0,0,0.08)]'
+            : 'relative z-10 w-full max-w-[480px] bg-white h-full flex flex-col'
+        }
+      >
+        {page && screen === 'menu' && !confirmed && <PageCover />}
         {/* Шапка */}
-        <div className="shrink-0 px-4 sm:px-6 pt-4 pb-3 flex items-center gap-3 border-b border-[#171A20]/8">
+        <div
+          className={`shrink-0 px-4 sm:px-6 flex items-center gap-3 ${
+            page && screen === 'menu' && !confirmed
+              ? 'relative -mt-6 pt-6 pb-1 rounded-t-[24px] bg-white'
+              : `pt-4 pb-3 border-b border-[#171A20]/8 ${page ? 'sticky top-0 z-20 bg-white/95 backdrop-blur' : ''}`
+          }`}
+        >
           {screen !== 'menu' && !confirmed ? (
             <button
               type="button"
@@ -228,11 +266,19 @@ export function BookingDrawer({
             </button>
           ) : null}
           <div className="flex-1 min-w-0">
-            <h2 id="booking-drawer-title" className="text-[17px] font-semibold text-[#171A20] truncate">
+            <h2
+              id="booking-drawer-title"
+              className={`font-bold text-[#171A20] truncate ${
+                page && screen === 'menu' && !confirmed ? 'text-[26px]' : 'text-[17px] font-semibold'
+              }`}
+            >
               {confirmed ? t('book.ready') : 'MEN SPACE'}
             </h2>
-            <p className="text-[13px] text-[#5C5E62] truncate">{p(SETTINGS, 'addressShort')}</p>
+            <p className={`text-[#5C5E62] truncate ${page && screen === 'menu' && !confirmed ? 'mt-1 text-[14px]' : 'text-[13px]'}`}>
+              {p(SETTINGS, 'addressShort')}
+            </p>
           </div>
+          {!page && (
           <button
             type="button"
             onClick={onClose}
@@ -241,13 +287,25 @@ export function BookingDrawer({
           >
             <X className="w-5 h-5" />
           </button>
+          )}
         </div>
 
         {confirmed ? (
-          <Success confirmed={confirmed} onAgain={() => setConfirmed(null)} onClose={onClose} />
+          <Success
+            confirmed={confirmed}
+            onAgain={() => setConfirmed(null)}
+            onClose={() => {
+              setConfirmed(null);
+              setServiceIds([]);
+              setDateIso('');
+              setTime('');
+              setScreen('menu');
+              onClose();
+            }}
+          />
         ) : (
           <>
-            <div className="flex-1 overflow-y-auto">
+            <div className={page ? 'flex-1' : 'flex-1 overflow-y-auto'}>
               {screen !== 'menu' && (
                 <h3 className="px-4 sm:px-6 pt-5 text-[24px] font-bold text-[#171A20]">{titles[screen]}</h3>
               )}
@@ -486,8 +544,13 @@ export function BookingDrawer({
               )}
             </div>
 
+            {page && screen === 'menu' && <PageFooter />}
             {/* Нижняя кнопка */}
-            <div className="shrink-0 px-4 sm:px-6 py-4 border-t border-[#171A20]/8 bg-white">
+            <div
+              className={`shrink-0 px-4 sm:px-6 py-4 bg-white ${
+                page ? (screen === 'menu' || screen === 'services' ? 'sticky bottom-0 border-t border-[#171A20]/8' : 'hidden') : 'border-t border-[#171A20]/8'
+              }`}
+            >
               {screen === 'services' ? (
                 <BigButton key="continue" onClick={() => setScreen('menu')} disabled={!services.length}>
                   {services.length
@@ -503,6 +566,62 @@ export function BookingDrawer({
           </>
         )}
       </div>
+    </div>
+  );
+}
+
+function PageCover() {
+  return (
+    <div className="relative h-[170px] sm:h-[200px] bg-[#DADADA] overflow-hidden shrink-0">
+      <img
+        src="src/assets/images/hero_barbershop_bishkek_1796547595081.jpg"
+        alt="MEN SPACE"
+        className="absolute inset-0 w-full h-full object-cover object-[center_35%]"
+      />
+      <div className="absolute inset-0 bg-gradient-to-b from-black/35 to-transparent" aria-hidden="true" />
+      <div className="absolute top-3 right-3 rounded-[8px] bg-black/45 backdrop-blur-sm p-0.5">
+        <LangSwitcher tone="light" />
+      </div>
+    </div>
+  );
+}
+
+function PageFooter() {
+  const { t, p } = useI18n();
+  return (
+    <div className="mt-auto px-4 sm:px-6 pt-10 pb-4 flex flex-col items-center gap-4 text-center">
+      <div className="flex items-center gap-3">
+        {WHATSAPP_URL && (
+          <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+            <BrandBadge brand="whatsapp" size="sm" />
+          </a>
+        )}
+        {INSTAGRAM_URL && (
+          <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+            <BrandBadge brand="instagram" size="sm" />
+          </a>
+        )}
+        <a
+          href={telHref(SETTINGS.phone)}
+          aria-label={t('loc.phone')}
+          className="w-8 h-8 rounded-full bg-[#171A20] text-white inline-flex items-center justify-center"
+        >
+          <Phone className="w-4 h-4" />
+        </a>
+      </div>
+      <p className="text-[13px] text-[#5C5E62]">
+        {SETTINGS.workHours} · {p(SETTINGS, 'workDays')}
+        {p(SETTINGS, 'breakNote') ? <><br />{p(SETTINGS, 'breakNote')}</> : null}
+      </p>
+      <p className="text-[13px] text-[#5C5E62]">
+        <a href={MAP_2GIS} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+          2ГИС
+        </a>
+        {' · '}
+        <a href={MAP_GOOGLE} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+          Google Maps
+        </a>
+      </p>
     </div>
   );
 }
