@@ -164,6 +164,7 @@ collections:
       - name: products
         label: Косметика (товары)
         file: src/content/products.json
+        description: 'Если список пустой — раздел косметики на сайте не показывается.'
         fields:
           - name: items
             label: Товары
