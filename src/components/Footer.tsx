@@ -5,7 +5,7 @@ import { INSTAGRAM_URL, SETTINGS, WHATSAPP_URL, telHref } from '../data/barbersh
 export function Footer() {
   const { p } = useI18n();
   const links = [
-    { label: `MEN SPACE © ${new Date().getFullYear()}` },
+    { label: "MEN SPACE" },
     { label: p(SETTINGS, 'addressShort'), href: '#location' },
     { label: SETTINGS.phoneDisplay, href: telHref(SETTINGS.phone) },
   ];
