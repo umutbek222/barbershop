@@ -2,67 +2,83 @@
   "items": [
     {
       "category": "haircut",
-      "title": "Архитектуралык чач кыркыруу",
-      "description": "Баш түзүлүшүнө ылайык кайчы жана машинка менен так формалоо, баш жуу жана матовый жасалгалоо.",
+      "title": "Эркектердин чач кыркуусу",
+      "description": "Стилдүү, так эркек чач кыркуу: форма тандоо, кыркуу жана жасалгалоо.",
       "durationMin": 60,
       "priceKgs": 1000,
-      "id": "classic-haircut"
+      "id": "mens-haircut"
     },
     {
       "category": "haircut",
-      "title": "Кроп же классикалык фейд",
-      "description": "Жумшак өткөөлдүү таза скин-фейд, кырларын устара менен тегиздөө жана сергитүүчү тоник.",
+      "title": "Балдардын чач кыркуусу",
+      "description": "Балдар үчүн ыңгайлуу жана кылдат чач кыркуу.",
       "durationMin": 45,
-      "priceKgs": 1300,
-      "id": "executive-fade"
+      "priceKgs": 700,
+      "id": "kids-haircut"
     },
     {
-      "category": "beard",
-      "title": "Сакал формалоо жана контур",
-      "description": "Бет түзүлүшүнө жараша сакал сызыгын куруу, арча майы кошулган ысык сүлгү жана муздак компресс.",
-      "durationMin": 45,
-      "priceKgs": 500,
-      "id": "beard-architecture"
-    },
-    {
-      "category": "beard",
-      "title": "Падышалык ысык сүлгү кыруу",
-      "description": "Үч баскычтуу буулоо, сандал көбүгү, бир жолку жапон устарасы жана тынчтандыруучу бальзам.",
-      "durationMin": 45,
-      "priceKgs": 500,
-      "id": "royal-hot-towel-shave"
-    },
-    {
-      "category": "ritual",
-      "title": "«УСТА» толук комплекси",
-      "description": "Жеке чач кыркыруу, сакал формалоо, ысык сүлгү ритуалы жана баш терисин терең тазалоо.",
-      "durationMin": 90,
-      "priceKgs": 1500,
-      "id": "usta-signature-complex"
-    },
-    {
-      "category": "ritual",
-      "title": "Ата жана уул (эки орун)",
-      "description": "Эки кардар үчүн удаалаш же катарлаш отургучта классикалык чач кыркыруу жана жасалгалоо.",
-      "durationMin": 90,
-      "priceKgs": 1500,
-      "id": "father-and-son"
-    },
-    {
-      "category": "care",
-      "title": "Бет терисине кара көмүр ритуалы",
-      "description": "Шаар чаңынан тазалоочу минералдык маска, буулоо, жумшак пилинг жана муз ролиги.",
-      "durationMin": 30,
-      "priceKgs": 500,
-      "id": "charcoal-detox-mask"
-    },
-    {
-      "category": "care",
-      "title": "Табигый камуфляж (чач & сакал)",
-      "description": "Ак чачты кескин чек арасыз, табигый түскө жакын тондо жумшак жашыруу процедурасы.",
-      "durationMin": 30,
+      "category": "haircut",
+      "title": "Балдардын чач кыркуусу (1–7 жана 12 жаштан)",
+      "description": "1–7 жаштагы жана 12 жаштан жогорку балдар үчүн чач кыркуу.",
+      "durationMin": 60,
       "priceKgs": 1000,
-      "id": "grey-blending"
+      "id": "kids-haircut-age"
+    },
+    {
+      "category": "haircut",
+      "title": "Чачтын контурун тегиздөө (окантовка)",
+      "description": "Так жана таза сызыктар: чачтын кырларын тегиздөө.",
+      "durationMin": 10,
+      "priceKgs": 200,
+      "id": "edging"
+    },
+    {
+      "category": "beard",
+      "title": "Сакал формалоо",
+      "description": "Бет түзүлүшүнө ылайык сакалды моделдөө жана контур.",
+      "durationMin": 30,
+      "priceKgs": 700,
+      "id": "beard-modeling"
+    },
+    {
+      "category": "ritual",
+      "title": "Чач кыркуу + сакал",
+      "description": "Эркек чач кыркуу жана сакал формалоо бир комплексте.",
+      "durationMin": 60,
+      "priceKgs": 1700,
+      "id": "haircut-and-beard"
+    },
+    {
+      "category": "care",
+      "title": "Бетти тазалоо (3 этап)",
+      "description": "Бет терисин үч этаптуу комплекстүү тазалоо.",
+      "durationMin": 20,
+      "priceKgs": 500,
+      "id": "face-cleansing"
+    },
+    {
+      "category": "care",
+      "title": "Тонировка",
+      "description": "Чачты же сакалды тонировкалоо.",
+      "durationMin": 35,
+      "priceKgs": 600,
+      "id": "toning"
+    },
+    {
+      "category": "care",
+      "title": "Укладка",
+      "description": "Чачты жасалгалоо (укладка).",
+      "durationMin": 5,
+      "priceKgs": 200,
+      "id": "styling"
+    },
+    {
+      "category": "care",
+      "title": "Воск",
+      "description": "Ашыкча түктөрдү воск менен тез жана натыйжалуу алуу.",
+      "durationMin": 5,
+      "priceKgs": 200,
+      "id": "wax"
     }
   ]
 }
