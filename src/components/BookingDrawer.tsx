@@ -1,5 +1,7 @@
 import { FormEvent, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { CalendarDays, Check, ChevronLeft, ChevronRight, List, Phone, Users, X } from 'lucide-react';
+import { CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, Clock, Copy, List, MapPin, Phone, Users, X } from 'lucide-react';
+import { TwoGisMap } from './TwoGisMap';
+import { Logo } from './Logo';
 import {
   APOTHECARY_ITEMS,
   BARBERS,
@@ -55,7 +57,7 @@ interface ConfirmedBooking {
   productNames: string[];
 }
 
-type Screen = 'menu' | 'master' | 'date' | 'services';
+type Screen = 'menu' | 'master' | 'date' | 'services' | 'info';
 
 const DAYS_AHEAD = 60;
 
@@ -229,6 +231,7 @@ export function BookingDrawer({
     master: t('book.pickMaster'),
     date: t('book.pickDate'),
     services: t('book.pickServices'),
+    info: 'MEN SPACE',
   };
 
   return (
@@ -267,12 +270,20 @@ export function BookingDrawer({
           ) : null}
           <div className="flex-1 min-w-0">
             <h2
+              onClick={() => !confirmed && setScreen('info')}
               id="booking-drawer-title"
               className={`font-bold text-[#171A20] truncate ${
                 page && screen === 'menu' && !confirmed ? 'text-[26px]' : 'text-[17px] font-semibold'
               }`}
             >
-              {confirmed ? t('book.ready') : 'MEN SPACE'}
+              {confirmed ? (
+                t('book.ready')
+              ) : (
+                <button type="button" className="inline-flex items-center gap-1.5 cursor-pointer" aria-label={`MEN SPACE — ${t('info.about')}`}>
+                  MEN SPACE
+                  <ChevronDown className={page && screen === 'menu' ? 'w-6 h-6 text-[#5C5E62]' : 'w-4 h-4 text-[#5C5E62]'} />
+                </button>
+              )}
             </h2>
             <p className={`text-[#5C5E62] truncate ${page && screen === 'menu' && !confirmed ? 'mt-1 text-[14px]' : 'text-[13px]'}`}>
               {p(SETTINGS, 'addressShort')}
@@ -306,7 +317,7 @@ export function BookingDrawer({
         ) : (
           <>
             <div className={page ? 'flex-1' : 'flex-1 overflow-y-auto'}>
-              {screen !== 'menu' && (
+              {screen !== 'menu' && screen !== 'info' && (
                 <h3 className="px-4 sm:px-6 pt-5 text-[24px] font-bold text-[#171A20]">{titles[screen]}</h3>
               )}
 
@@ -491,6 +502,8 @@ export function BookingDrawer({
               )}
 
               {/* ===== Услуги ===== */}
+              {screen === 'info' && <InfoScreen />}
+
               {screen === 'services' && (
                 <div className="px-4 sm:px-6 py-2">
                   {SERVICE_CATEGORIES.filter((c) => c.id !== 'all' && SERVICES.some((s) => s.category === c.id)).map((c) => (
@@ -548,7 +561,7 @@ export function BookingDrawer({
             {/* Нижняя кнопка */}
             <div
               className={`shrink-0 px-4 sm:px-6 py-4 bg-white ${
-                page ? (screen === 'menu' || screen === 'services' ? 'sticky bottom-0 border-t border-[#171A20]/8' : 'hidden') : 'border-t border-[#171A20]/8'
+                page ? (screen === 'menu' || screen === 'services' || screen === 'info' ? 'sticky bottom-0 border-t border-[#171A20]/8' : 'hidden') : 'border-t border-[#171A20]/8'
               }`}
             >
               {screen === 'services' ? (
@@ -556,6 +569,10 @@ export function BookingDrawer({
                   {services.length
                     ? `${t('book.continue')} · ${formatKgs(services.reduce((a, s) => a + s.priceKgs, 0))} · ${duration(totalMin)}`
                     : t('book.continue')}
+                </BigButton>
+              ) : screen === 'info' ? (
+                <BigButton key="info" onClick={() => setScreen('menu')}>
+                  {t('info.book')}
                 </BigButton>
               ) : screen === 'menu' ? (
                 <BigButton key="submit" type="submit" form="booking-form" disabled={!ready}>
@@ -566,6 +583,94 @@ export function BookingDrawer({
           </>
         )}
       </div>
+    </div>
+  );
+}
+
+function InfoScreen() {
+  const { t, p } = useI18n();
+  const [copied, setCopied] = useState(false);
+  const addr = p(SETTINGS, 'addressFull');
+  const hasMap = Number.isFinite(SETTINGS.mapLat) && Number.isFinite(SETTINGS.mapLon);
+  const Row = ({ icon, children }: { icon: ReactNode; children: ReactNode }) => (
+    <div className="flex items-start gap-4 py-2.5 text-[16px] text-[#171A20]">
+      <span className="mt-0.5 text-[#393C41] shrink-0">{icon}</span>
+      <div className="min-w-0">{children}</div>
+    </div>
+  );
+  return (
+    <div className="px-4 sm:px-6 py-5">
+      <div className="flex items-center gap-3">
+        <Logo tone="dark" />
+      </div>
+
+      <div className="mt-4">
+        <Row icon={<MapPin className="w-5 h-5" />}>{p(SETTINGS, 'addressShort')}</Row>
+        <Row icon={<Clock className="w-5 h-5" />}>
+          {p(SETTINGS, 'workDays')}: {SETTINGS.workHours}
+          {p(SETTINGS, 'breakNote') && <span className="block text-[14px] text-[#5C5E62]">{p(SETTINGS, 'breakNote')}</span>}
+        </Row>
+      </div>
+
+      <h4 className="mt-6 text-[15px] text-[#5C5E62]">{t('info.contacts')}</h4>
+      <Row icon={<Phone className="w-5 h-5" />}>
+        <a href={telHref(SETTINGS.phone)} className="tabular-nums hover:underline">
+          {SETTINGS.phoneDisplay}
+        </a>
+      </Row>
+      <div className="mt-1 ml-9 flex gap-3">
+        {WHATSAPP_URL && (
+          <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"
+            className="w-14 h-12 rounded-[12px] bg-[#F4F4F4] inline-flex items-center justify-center hover:bg-[#EAEAEA]">
+            <BrandBadge brand="whatsapp" size="sm" />
+          </a>
+        )}
+        {INSTAGRAM_URL && (
+          <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label="Instagram"
+            className="w-14 h-12 rounded-[12px] bg-[#F4F4F4] inline-flex items-center justify-center hover:bg-[#EAEAEA]">
+            <BrandBadge brand="instagram" size="sm" />
+          </a>
+        )}
+      </div>
+
+      <h4 className="mt-8 text-[22px] font-bold text-[#171A20]">{t('info.about')}</h4>
+      <p className="mt-2 text-[15px] leading-relaxed text-[#393C41]">{t('about.subtitle')}</p>
+      <ul className="mt-3 space-y-2 text-[15px] text-[#393C41]">
+        {(['f1', 'f2', 'f3'] as const).map((f) => (
+          <li key={f}>
+            <span className="font-semibold text-[#171A20]">{t(`about.${f}.title` as UIKey)}.</span> {t(`about.${f}.text` as UIKey)}
+          </li>
+        ))}
+      </ul>
+
+      <h4 className="mt-8 text-[22px] font-bold text-[#171A20]">{t('info.location')}</h4>
+      <div className="mt-2 flex items-center gap-4 py-2 text-[16px] text-[#171A20]">
+        <MapPin className="w-5 h-5 text-[#393C41] shrink-0" />
+        <span className="flex-1 min-w-0">{p(SETTINGS, 'addressShort')}</span>
+        <button
+          type="button"
+          aria-label={t('info.copy')}
+          onClick={() => {
+            navigator.clipboard?.writeText(addr).then(() => {
+              setCopied(true);
+              setTimeout(() => setCopied(false), 1500);
+            });
+          }}
+          className="text-[#5C5E62] hover:text-[#171A20] cursor-pointer inline-flex items-center gap-1 text-[13px]"
+        >
+          {copied ? t('info.copied') : <Copy className="w-5 h-5" />}
+        </button>
+      </div>
+      {hasMap && (
+        <div className="mt-2 h-[200px] rounded-[14px] overflow-hidden border border-[#171A20]/8 relative z-0">
+          <TwoGisMap lat={SETTINGS.mapLat as number} lon={SETTINGS.mapLon as number} label="MEN SPACE" />
+        </div>
+      )}
+      <p className="mt-3 text-[14px] text-[#5C5E62]">
+        <a href={MAP_2GIS} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">2ГИС</a>
+        {' · '}
+        <a href={MAP_GOOGLE} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">Google Maps</a>
+      </p>
     </div>
   );
 }
