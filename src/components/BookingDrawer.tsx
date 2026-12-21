@@ -13,6 +13,7 @@ import {
   isSlotTaken,
 } from '../data/barbershop';
 import { useI18n } from '../i18n';
+import { WhatsAppIcon } from './BrandIcons';
 
 interface BookingDrawerProps {
   isOpen: boolean;
@@ -210,8 +211,9 @@ export function BookingDrawer({
                     href={confirmed.whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-4 min-h-[46px] w-full inline-flex items-center justify-center px-6 py-3 bg-[#171A20] hover:bg-[#393C41] text-white text-[14px] font-semibold rounded-[4px] transition-colors"
+                    className="mt-4 min-h-[46px] w-full inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#25D366] hover:bg-[#1EBE5A] text-white text-[14px] font-semibold rounded-[4px] transition-colors"
                   >
+                    <WhatsAppIcon className="w-5 h-5" />
                     {t('book.sendWhatsapp')}
                   </a>
                 ) : (

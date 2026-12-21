@@ -12,6 +12,7 @@ import {
   telHref,
 } from '../data/barbershop';
 import { AddressMaps } from './AddressMaps';
+import { BrandBadge } from './BrandIcons';
 import { Btn, Panel, SectionTitle } from './ui';
 import { useI18n } from '../i18n';
 
@@ -39,12 +40,12 @@ export function ApothecaryAndLocationSection({
     setTimeout(() => setCopied(false), 2200);
   };
 
-  const contacts = [
+  const contacts: { label: string; value: string; href?: string; note?: string; brand?: 'whatsapp' | 'instagram' }[] = [
     { label: t('loc.address'), value: p(SETTINGS, 'addressShort'), note: p(SETTINGS, 'addressNote') },
     { label: t('loc.phone'), value: SETTINGS.phoneDisplay, href: telHref(SETTINGS.phone) },
-    ...(WHATSAPP_URL ? [{ label: 'WhatsApp', value: WHATSAPP_DISPLAY, href: WHATSAPP_URL }] : []),
-    ...(INSTAGRAM_URL ? [{ label: 'Instagram', value: `@${INSTAGRAM_HANDLE}`, href: INSTAGRAM_URL }] : []),
-    { label: t('loc.hours'), value: SETTINGS.workHours, note: [p(SETTINGS, 'workDays'), p(SETTINGS, 'breakNote')].filter(Boolean).join(' · ') },
+    ...(WHATSAPP_URL ? [{ label: 'WhatsApp', value: WHATSAPP_DISPLAY, href: WHATSAPP_URL, brand: 'whatsapp' as const }] : []),
+    ...(INSTAGRAM_URL ? [{ label: 'Instagram', value: `@${INSTAGRAM_HANDLE}`, href: INSTAGRAM_URL, brand: 'instagram' as const }] : []),
+    { label: t('loc.hours'), value: SETTINGS.workHours, note: [p(SETTINGS, 'workDays'), p(SETTINGS, 'breakNote')].filter(Boolean).join('\n') },
     { label: t('loc.payment'), value: p(SETTINGS, 'payment') },
   ];
 
@@ -119,8 +120,15 @@ export function ApothecaryAndLocationSection({
           <dl className="grid grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-8 max-w-[960px] mx-auto text-center">
             {contacts.map((c) => (
               <div key={c.label} className="min-w-0">
-                <dt className="text-[13px] text-[#5C5E62]">{c.label}</dt>
-                <dd className="mt-1 text-[16px] sm:text-[18px] font-medium text-[#171A20] break-words">
+                <dt className="text-[13px] text-[#5C5E62] flex flex-col items-center gap-2">
+                  {c.brand && (
+                    <a href={c.href} target="_blank" rel="noopener noreferrer" aria-label={c.label} className="transition-transform hover:scale-110">
+                      <BrandBadge brand={c.brand} />
+                    </a>
+                  )}
+                  {c.label}
+                </dt>
+                <dd className={`mt-1 font-medium text-[#171A20] break-words ${c.brand === 'instagram' ? 'text-[13px] tracking-[-0.01em] min-[400px]:text-[15px] sm:text-[18px] sm:tracking-normal' : 'text-[16px] sm:text-[18px]'}`}>
                   {c.href ? (
                     <a
                       href={c.href}
@@ -133,7 +141,7 @@ export function ApothecaryAndLocationSection({
                     c.value
                   )}
                 </dd>
-                {c.note && <dd className="mt-0.5 text-[13px] text-[#5C5E62]">{c.note}</dd>}
+                {c.note && <dd className="mt-0.5 text-[13px] text-[#5C5E62] whitespace-pre-line">{c.note}</dd>}
               </div>
             ))}
           </dl>
