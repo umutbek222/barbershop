@@ -29,13 +29,21 @@ collections:
           - { name: phone, label: 'Телефон для звонка (только цифры)', widget: string, hint: 'Например: +996555420800' }
           - { name: whatsapp, label: 'WhatsApp для записей (номер, только цифры)', widget: string, required: false, hint: 'Например: 996555420800. Сюда будут приходить записи с сайта. Если пусто — клиенту предложат позвонить.' }
           - { name: instagram, label: 'Instagram', widget: string, required: false, hint: 'Имя аккаунта (например menspace.barbershop) или ссылка' }
-          - { name: addressShort, label: 'Адрес коротко', widget: string, hint: 'Например: Эркиндик бульвары, 42' }
-          - { name: addressFull, label: 'Адрес полностью', widget: string, hint: 'Например: Бишкек ш., Эркиндик бульвары, 42' }
-          - { name: addressNote, label: 'Как найти (под адресом)', widget: string, required: false }
+          - { name: addressShort, label: 'Адрес коротко (кырг)', widget: string, hint: 'Например: Эркиндик бульвары, 42' }
+          - { name: addressShort_ru, label: 'Адрес коротко (рус)', widget: string, required: false }
+          - { name: addressShort_en, label: 'Адрес коротко (англ)', widget: string, required: false }
+          - { name: addressFull, label: 'Адрес полностью (кырг)', widget: string, hint: 'Например: Бишкек ш., Эркиндик бульвары, 42' }
+          - { name: addressFull_ru, label: 'Адрес полностью (рус)', widget: string, required: false }
+          - { name: addressFull_en, label: 'Адрес полностью (англ)', widget: string, required: false }
+          - { name: addressNote, label: 'Как найти (под адресом) (кырг)', widget: string, required: false }
+          - { name: addressNote_ru, label: 'Как найти (под адресом) (рус)', widget: string, required: false }
+          - { name: addressNote_en, label: 'Как найти (под адресом) (англ)', widget: string, required: false }
           - { name: mapLat, label: 'Карта: широта (lat)', widget: number, value_type: float, required: false, hint: 'Координаты точки на карте 2ГИС, например 42.87' }
           - { name: mapLon, label: 'Карта: долгота (lon)', widget: number, value_type: float, required: false, hint: 'Например 74.61' }
           - { name: twoGisFirmId, label: 'ID филиала в 2ГИС', widget: string, required: false, hint: 'Цифры из ссылки 2ГИС после /firm/ — тогда на карте будет ваша карточка' }
-          - { name: workDays, label: 'Рабочие дни', widget: string, hint: 'Например: Дүйшөмбү — Жекшемби' }
+          - { name: workDays, label: 'Рабочие дни (кырг)', widget: string, hint: 'Например: Дүйшөмбү — Жекшемби' }
+          - { name: workDays_ru, label: 'Рабочие дни (рус)', widget: string, required: false }
+          - { name: workDays_en, label: 'Рабочие дни (англ)', widget: string, required: false }
           - { name: workHours, label: 'Часы работы', widget: string, hint: 'Например: 09:00 – 22:00' }
           - name: breaks
             label: 'Перерывы (запись закрыта)'
@@ -57,8 +65,12 @@ collections:
                   - { label: 'Воскресенье', value: 0 }
               - { name: from, label: 'С (например 13:00)', widget: string }
               - { name: to, label: 'До (например 14:30)', widget: string }
-          - { name: breakNote, label: 'Перерыв — как написать на сайте', widget: string, required: false, hint: 'Например: Жума: 13:00 – 14:30 жабык' }
-          - { name: payment, label: 'Способы оплаты', widget: string }
+          - { name: breakNote, label: 'Перерыв — как написать на сайте (кырг)', widget: string, required: false, hint: 'Например: Жума: 13:00 – 14:30 жабык' }
+          - { name: breakNote_ru, label: 'Перерыв — как написать на сайте (рус)', widget: string, required: false }
+          - { name: breakNote_en, label: 'Перерыв — как написать на сайте (англ)', widget: string, required: false }
+          - { name: payment, label: 'Способы оплаты (кырг)', widget: string }
+          - { name: payment_ru, label: 'Способы оплаты (рус)', widget: string, required: false }
+          - { name: payment_en, label: 'Способы оплаты (англ)', widget: string, required: false }
 
       - name: schedule
         label: Занятое время мастеров
@@ -112,8 +124,12 @@ collections:
                   - { label: 'Сакал & Кыруу (борода и бритьё)', value: beard }
                   - { label: 'Комплекстер (комплексы)', value: ritual }
                   - { label: 'Кам көрүү (уход)', value: care }
-              - { name: title, label: Название, widget: string }
-              - { name: description, label: Описание, widget: text }
+              - { name: title, label: 'Название (кырг)', widget: string }
+              - { name: title_ru, label: 'Название (рус)', widget: string, required: false }
+              - { name: title_en, label: 'Название (англ)', widget: string, required: false }
+              - { name: description, label: 'Описание (кырг)', widget: text }
+              - { name: description_ru, label: 'Описание (рус)', widget: text, required: false }
+              - { name: description_en, label: 'Описание (англ)', widget: text, required: false }
               - { name: durationMin, label: 'Длительность (минут)', widget: number, value_type: int, min: 5 }
               - { name: priceKgs, label: 'Цена (сом)', widget: number, value_type: int, min: 0 }
 
@@ -127,13 +143,23 @@ collections:
             widget: list
             summary: '{{fields.name}} — {{fields.role}}'
             fields:
-              - { name: name, label: 'Имя и фамилия', widget: string }
-              - { name: role, label: Должность, widget: string }
+              - { name: name, label: 'Имя и фамилия (кырг)', widget: string }
+              - { name: name_ru, label: 'Имя и фамилия (рус)', widget: string, required: false }
+              - { name: name_en, label: 'Имя и фамилия (англ)', widget: string, required: false }
+              - { name: role, label: 'Должность (кырг)', widget: string }
+              - { name: role_ru, label: 'Должность (рус)', widget: string, required: false }
+              - { name: role_en, label: 'Должность (англ)', widget: string, required: false }
               - { name: experienceYears, label: 'Опыт (лет)', widget: number, value_type: int, min: 0 }
-              - { name: specialty, label: Специализация, widget: string }
-              - { name: bio, label: 'О мастере', widget: text }
+              - { name: specialty, label: 'Специализация (кырг)', widget: string }
+              - { name: specialty_ru, label: 'Специализация (рус)', widget: string, required: false }
+              - { name: specialty_en, label: 'Специализация (англ)', widget: string, required: false }
+              - { name: bio, label: 'О мастере (кырг)', widget: text }
+              - { name: bio_ru, label: 'О мастере (рус)', widget: text, required: false }
+              - { name: bio_en, label: 'О мастере (англ)', widget: text, required: false }
               - { name: image, label: Фото, widget: image }
-              - { name: availableDays, label: 'Рабочие дни', widget: string }
+              - { name: availableDays, label: 'Рабочие дни (кырг)', widget: string }
+              - { name: availableDays_ru, label: 'Рабочие дни (рус)', widget: string, required: false }
+              - { name: availableDays_en, label: 'Рабочие дни (англ)', widget: string, required: false }
 
       - name: products
         label: Косметика (товары)
@@ -145,9 +171,15 @@ collections:
             widget: list
             summary: '{{fields.name}} — {{fields.priceKgs}} сом'
             fields:
-              - { name: name, label: Название, widget: string }
-              - { name: volume, label: 'Объём', widget: string, hint: 'Например: 50 мл' }
-              - { name: notes, label: Описание, widget: text }
+              - { name: name, label: 'Название (кырг)', widget: string }
+              - { name: name_ru, label: 'Название (рус)', widget: string, required: false }
+              - { name: name_en, label: 'Название (англ)', widget: string, required: false }
+              - { name: volume, label: 'Объём (кырг)', widget: string, hint: 'Например: 50 мл' }
+              - { name: volume_ru, label: 'Объём (рус)', widget: string, required: false }
+              - { name: volume_en, label: 'Объём (англ)', widget: string, required: false }
+              - { name: notes, label: 'Описание (кырг)', widget: text }
+              - { name: notes_ru, label: 'Описание (рус)', widget: text, required: false }
+              - { name: notes_en, label: 'Описание (англ)', widget: text, required: false }
               - { name: priceKgs, label: 'Цена (сом)', widget: number, value_type: int, min: 0 }
 
       - name: reviews
@@ -161,7 +193,11 @@ collections:
             widget: list
             summary: '{{fields.author}}'
             fields:
-              - { name: quote, label: 'Текст отзыва', widget: text }
+              - { name: quote, label: 'Текст отзыва (кырг)', widget: text }
+              - { name: quote_ru, label: 'Текст отзыва (рус)', widget: text, required: false }
+              - { name: quote_en, label: 'Текст отзыва (англ)', widget: text, required: false }
               - { name: author, label: 'Имя клиента', widget: string }
-              - { name: role, label: 'Кто он (профессия)', widget: string, required: false }
+              - { name: role, label: 'Кто он (профессия) (кырг)', widget: string, required: false }
+              - { name: role_ru, label: 'Кто он (профессия) (рус)', widget: string, required: false }
+              - { name: role_en, label: 'Кто он (профессия) (англ)', widget: string, required: false }
               - { name: company, label: 'Компания', widget: string, required: false }

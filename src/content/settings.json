@@ -18,5 +18,17 @@
       "to": "14:30"
     }
   ],
-  "breakNote": "Жума: 13:00 – 14:30 жабык"
+  "breakNote": "Жума: 13:00 – 14:30 жабык",
+  "addressShort_ru": "ул. Турусбекова, 88",
+  "addressShort_en": "88 Turusbekov St.",
+  "addressFull_ru": "г. Бишкек, ул. Турусбекова, 88",
+  "addressFull_en": "88 Turusbekov St., Bishkek",
+  "addressNote_ru": "Бишкек",
+  "addressNote_en": "Bishkek",
+  "workDays_ru": "Понедельник — воскресенье",
+  "workDays_en": "Monday — Sunday",
+  "breakNote_ru": "Пятница: 13:00 – 14:30 закрыто",
+  "breakNote_en": "Friday: closed 13:00 – 14:30",
+  "payment_ru": "Наличные, Visa/Mastercard, QR (MBank)",
+  "payment_en": "Cash, Visa/Mastercard, QR (MBank)"
 }

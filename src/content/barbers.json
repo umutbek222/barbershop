@@ -8,7 +8,16 @@
       "bio": "Лондон менен Стамбулда квалификациясын жогорулаткан. Ар бир кардардын баш сөөгүнө жана чачтын табигый өсүү багытына карап узакка сакталуучу форма курат.",
       "image": "/uploads/barber-azamat.jpg",
       "availableDays": "Дүйшөмбү — Ишемби",
-      "id": "azamat"
+      "id": "azamat",
+      "name_en": "Azamat Kasymov",
+      "role_ru": "Главный мастер · арт-директор",
+      "role_en": "Head barber · Art director",
+      "specialty_ru": "Классическая стрижка ножницами и бизнес-стиль",
+      "specialty_en": "Classic scissor cuts and business style",
+      "bio_ru": "Повышал квалификацию в Лондоне и Стамбуле. Создаёт форму, которая долго держится, с учётом строения головы и направления роста волос.",
+      "bio_en": "Trained in London and Istanbul. Builds long-lasting shapes based on head shape and natural hair growth.",
+      "availableDays_ru": "Понедельник — суббота",
+      "availableDays_en": "Monday — Saturday"
     },
     {
       "name": "Данияр Бектуров",
@@ -18,7 +27,16 @@
       "bio": "Заманбап геометриялык өткөөлдөрдүн жана таза сызыктардын чебери. Кыска мөөнөттө күнүмдүк калыпка тез келүүчү чач жасалгаларды иштеп чыгат.",
       "image": "/uploads/barber-daniyar.jpg",
       "availableDays": "Шейшемби — Жекшемби",
-      "id": "daniyar"
+      "id": "daniyar",
+      "name_en": "Daniyar Bekturov",
+      "role_ru": "Старший барбер",
+      "role_en": "Senior barber",
+      "specialty_ru": "Чёткий фейд, текстурный кроп и форма бороды",
+      "specialty_en": "Sharp fades, textured crops and beard shaping",
+      "bio_ru": "Мастер современных переходов и чистых линий. Делает стрижки, которые легко укладывать каждый день.",
+      "bio_en": "A master of modern fades and clean lines. Creates cuts that are easy to style every day.",
+      "availableDays_ru": "Вторник — воскресенье",
+      "availableDays_en": "Tuesday — Sunday"
     },
     {
       "name": "Темирлан Осмонов",
@@ -28,7 +46,16 @@
       "bio": "Устара менен иштөөнүн кылдат техникасын сактаган тажрыйбалуу уста. Анын сеанстары ызы-чуусуз, терең эс алуучу атмосферада өтөт.",
       "image": "/uploads/barber-temirlan.jpg",
       "availableDays": "Дүйшөмбү — Жума",
-      "id": "temirlan"
+      "id": "temirlan",
+      "name_en": "Temirlan Osmonov",
+      "role_ru": "Мастер классического бритья",
+      "role_en": "Classic shave specialist",
+      "specialty_ru": "Бритьё с горячим полотенцем и длинные стрижки",
+      "specialty_en": "Hot-towel shaves and longer hairstyles",
+      "bio_ru": "Опытный мастер, владеющий техникой работы с опасной бритвой. Сеансы проходят в спокойной, расслабляющей атмосфере.",
+      "bio_en": "An experienced barber skilled with the straight razor. His sessions are calm and relaxing.",
+      "availableDays_ru": "Понедельник — пятница",
+      "availableDays_en": "Monday — Friday"
     }
   ]
 }

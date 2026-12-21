@@ -1,18 +1,14 @@
 import { useState } from 'react';
 import { SERVICES, SERVICE_CATEGORIES, ServiceCategory, ServiceItem, formatKgs } from '../data/barbershop';
 import { Btn, Panel, SectionTitle } from './ui';
+import { useI18n, type UIKey } from '../i18n';
 
 interface ServicesSectionProps {
   onSelectService: (service: ServiceItem) => void;
 }
 
-function formatDuration(min: number) {
-  if (min >= 60 && min % 60 === 0) return `${min / 60} саат`;
-  if (min > 60) return `${Math.floor(min / 60)} саат ${min % 60} мүн`;
-  return `${min} мүн`;
-}
-
 export function ServicesSection({ onSelectService }: ServicesSectionProps) {
+  const { t, p, duration } = useI18n();
   const [activeCategory, setActiveCategory] = useState<ServiceCategory>('all');
   const categories = SERVICE_CATEGORIES.filter(
     (c) => c.id === 'all' || SERVICES.some((s) => s.category === c.id),
@@ -30,27 +26,27 @@ export function ServicesSection({ onSelectService }: ServicesSectionProps) {
       {featured && (
         <Panel
           image="src/assets/images/ritual_hot_towel_shave_1796547595689.jpg"
-          alt={featured.title}
-          title={featured.title}
-          subtitle={`${formatKgs(featured.priceKgs)} · ${formatDuration(featured.durationMin)}`}
+          alt={p(featured, 'title')}
+          title={p(featured, 'title')}
+          subtitle={`${formatKgs(featured.priceKgs)} · ${duration(featured.durationMin)}`}
         >
           <Btn variant="dark" wide onClick={() => onSelectService(featured)}>
-            Жазылуу
+            {t('cta.book')}
           </Btn>
           <Btn variant="light" wide href="#services">
-            Бардык кызматтар
+            {t('services.all')}
           </Btn>
         </Panel>
       )}
 
       <section id="services" className="bg-white py-20 sm:py-28 scroll-mt-14">
         <div className="max-w-[960px] mx-auto px-5 sm:px-8">
-          <SectionTitle title="Кызматтар жана баалар" subtitle="Кызматты тандап, ыңгайлуу убакытка онлайн жазылыңыз." />
+          <SectionTitle title={t('services.title')} subtitle={t('services.subtitle')} />
 
           <div className="flex justify-center mb-10 -mx-5 px-5 overflow-x-auto [scrollbar-width:none]">
             <div
               role="tablist"
-              aria-label="Кызмат түрлөрү"
+              aria-label={t('services.tabs')}
               className="inline-flex flex-nowrap gap-1 p-1 rounded-[6px] bg-[#F4F4F4] shrink-0"
             >
               {categories.map((c) => {
@@ -66,7 +62,7 @@ export function ServicesSection({ onSelectService }: ServicesSectionProps) {
                       active ? 'bg-white text-[#171A20] shadow-[0_1px_4px_rgba(0,0,0,0.1)]' : 'text-[#5C5E62] hover:text-[#171A20]'
                     }`}
                   >
-                    {c.label}
+                    {t(`cat.${c.id}` as UIKey)}
                   </button>
                 );
               })}
@@ -80,10 +76,10 @@ export function ServicesSection({ onSelectService }: ServicesSectionProps) {
                 className="py-6 border-b border-[#171A20]/10 grid grid-cols-[1fr_auto] gap-x-6 gap-y-3 items-center"
               >
                 <div className="min-w-0">
-                  <h3 className="text-[18px] sm:text-[20px] font-medium text-[#171A20]">{s.title}</h3>
+                  <h3 className="text-[18px] sm:text-[20px] font-medium text-[#171A20]">{p(s, 'title')}</h3>
                   <p className="mt-1 text-[14px] leading-[1.55] text-[#5C5E62]">
-                    {formatDuration(s.durationMin)}
-                    {s.description ? ` · ${s.description}` : ''}
+                    {duration(s.durationMin)}
+                    {p(s, 'description') ? ` · ${p(s, 'description')}` : ''}
                   </p>
                 </div>
                 <div className="flex flex-col sm:flex-row items-end sm:items-center gap-3 sm:gap-6">
@@ -91,7 +87,7 @@ export function ServicesSection({ onSelectService }: ServicesSectionProps) {
                     {formatKgs(s.priceKgs)}
                   </span>
                   <Btn variant="outline" className="min-h-[36px] px-5 text-[13px]" onClick={() => onSelectService(s)}>
-                    Тандоо
+                    {t('services.choose')}
                   </Btn>
                 </div>
               </li>

@@ -7,7 +7,7 @@ export function Logo({
   size?: 'md' | 'lg';
   tone?: 'light' | 'dark';
 }) {
-  const text = size === 'lg' ? 'text-[34px] sm:text-[40px]' : 'text-[20px] sm:text-[22px]';
+  const text = size === 'lg' ? 'text-[34px] sm:text-[40px]' : 'text-[17px] min-[360px]:text-[20px] sm:text-[22px]';
   const men = tone === 'light' ? 'text-white/75' : 'text-[#5C5E62]';
   const space = tone === 'light' ? 'text-white' : 'text-[#171A20]';
   const line = tone === 'light' ? 'bg-white/60' : 'bg-[#8C8C8C]';

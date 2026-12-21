@@ -211,11 +211,17 @@ export function localIsoDate(d: Date): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
-export function formatKgs(amount: number): string {
-  return `${amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} сом`;
+let currencyWord = 'сом';
+/** Вызывается при смене языка: «сом» или «som». */
+export function setCurrencyLang(lang: string) {
+  currencyWord = lang === 'en' ? 'som' : 'сом';
 }
 
-export function getUpcomingDays(count = 6): { iso: string; weekday: string; dayLabel: string }[] {
+export function formatKgs(amount: number): string {
+  return `${amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} ${currencyWord}`;
+}
+
+export function getUpcomingDays(count = 6): { iso: string; weekday: string; dayLabel: string; date: Date; offset: number }[] {
   const weekdaysKy = ['Жек', 'Дүй', 'Шей', 'Шар', 'Бей', 'Жум', 'Ише'];
   const monthsKy = [
     'янв',
@@ -232,7 +238,7 @@ export function getUpcomingDays(count = 6): { iso: string; weekday: string; dayL
     'дек',
   ];
 
-  const result: { iso: string; weekday: string; dayLabel: string }[] = [];
+  const result: { iso: string; weekday: string; dayLabel: string; date: Date; offset: number }[] = [];
   const base = new Date();
   for (let i = 0; i < count; i++) {
     const d = new Date(base);
@@ -240,7 +246,7 @@ export function getUpcomingDays(count = 6): { iso: string; weekday: string; dayL
     const iso = localIsoDate(d);
     const weekday = i === 0 ? 'Бүгүн' : i === 1 ? 'Эртең' : weekdaysKy[d.getDay()];
     const dayLabel = `${d.getDate()} ${monthsKy[d.getMonth()]}`;
-    result.push({ iso, weekday, dayLabel });
+    result.push({ iso, weekday, dayLabel, date: d, offset: i });
   }
   return result;
 }

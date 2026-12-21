@@ -6,7 +6,11 @@
       "description": "Стилдүү, так эркек чач кыркуу: форма тандоо, кыркуу жана жасалгалоо.",
       "durationMin": 60,
       "priceKgs": 1000,
-      "id": "mens-haircut"
+      "id": "mens-haircut",
+      "title_ru": "Мужская стрижка",
+      "description_ru": "Стильная и аккуратная мужская стрижка: подбор формы, стрижка и укладка.",
+      "title_en": "Men's haircut",
+      "description_en": "A sharp, stylish men's cut: shape consultation, cut and styling."
     },
     {
       "category": "haircut",
@@ -14,7 +18,11 @@
       "description": "Балдар үчүн ыңгайлуу жана кылдат чач кыркуу.",
       "durationMin": 45,
       "priceKgs": 700,
-      "id": "kids-haircut"
+      "id": "kids-haircut",
+      "title_ru": "Детская стрижка",
+      "description_ru": "Комфортная и аккуратная стрижка для детей.",
+      "title_en": "Kids' haircut",
+      "description_en": "A comfortable, careful haircut for kids."
     },
     {
       "category": "haircut",
@@ -22,7 +30,11 @@
       "description": "1–7 жаштагы жана 12 жаштан жогорку балдар үчүн чач кыркуу.",
       "durationMin": 60,
       "priceKgs": 1000,
-      "id": "kids-haircut-age"
+      "id": "kids-haircut-age",
+      "title_ru": "Детская стрижка (с 1 до 7 и с 12 лет)",
+      "description_ru": "Стрижка для детей от 1 до 7 лет и от 12 лет.",
+      "title_en": "Kids' haircut (ages 1–7 and 12+)",
+      "description_en": "Haircut for children aged 1–7 and 12 and older."
     },
     {
       "category": "haircut",
@@ -30,7 +42,11 @@
       "description": "Так жана таза сызыктар: чачтын кырларын тегиздөө.",
       "durationMin": 10,
       "priceKgs": 200,
-      "id": "edging"
+      "id": "edging",
+      "title_ru": "Окантовка",
+      "description_ru": "Чёткие линии и аккуратный контур стрижки.",
+      "title_en": "Edging",
+      "description_en": "Clean lines and a neat outline for your haircut."
     },
     {
       "category": "beard",
@@ -38,7 +54,11 @@
       "description": "Бет түзүлүшүнө ылайык сакалды моделдөө жана контур.",
       "durationMin": 30,
       "priceKgs": 700,
-      "id": "beard-modeling"
+      "id": "beard-modeling",
+      "title_ru": "Моделирование бороды",
+      "description_ru": "Форма и контур бороды под тип лица.",
+      "title_en": "Beard shaping",
+      "description_en": "Beard shape and outline to suit your face."
     },
     {
       "category": "ritual",
@@ -46,7 +66,11 @@
       "description": "Эркек чач кыркуу жана сакал формалоо бир комплексте.",
       "durationMin": 60,
       "priceKgs": 1700,
-      "id": "haircut-and-beard"
+      "id": "haircut-and-beard",
+      "title_ru": "Стрижка + борода",
+      "description_ru": "Мужская стрижка и моделирование бороды в одном комплексе.",
+      "title_en": "Haircut + beard",
+      "description_en": "Men's haircut and beard shaping in one combo."
     },
     {
       "category": "care",
@@ -54,7 +78,11 @@
       "description": "Бет терисин үч этаптуу комплекстүү тазалоо.",
       "durationMin": 20,
       "priceKgs": 500,
-      "id": "face-cleansing"
+      "id": "face-cleansing",
+      "title_ru": "Чистка лица (3 этапа)",
+      "description_ru": "Комплексное трёхэтапное очищение кожи лица.",
+      "title_en": "Facial cleansing (3 steps)",
+      "description_en": "A thorough three-step facial cleansing."
     },
     {
       "category": "care",
@@ -62,7 +90,11 @@
       "description": "Чачты же сакалды тонировкалоо.",
       "durationMin": 35,
       "priceKgs": 600,
-      "id": "toning"
+      "id": "toning",
+      "title_ru": "Тонировка",
+      "description_ru": "Тонирование волос или бороды.",
+      "title_en": "Toning",
+      "description_en": "Hair or beard toning."
     },
     {
       "category": "care",
@@ -70,7 +102,11 @@
       "description": "Чачты жасалгалоо (укладка).",
       "durationMin": 5,
       "priceKgs": 200,
-      "id": "styling"
+      "id": "styling",
+      "title_ru": "Укладка",
+      "description_ru": "Укладка волос.",
+      "title_en": "Styling",
+      "description_en": "Hair styling."
     },
     {
       "category": "care",
@@ -78,7 +114,11 @@
       "description": "Ашыкча түктөрдү воск менен тез жана натыйжалуу алуу.",
       "durationMin": 5,
       "priceKgs": 200,
-      "id": "wax"
+      "id": "wax",
+      "title_ru": "Воск",
+      "description_ru": "Быстрое и эффективное удаление лишних волос воском.",
+      "title_en": "Wax",
+      "description_en": "Quick and effective removal of unwanted hair with wax."
     }
   ]
 }

@@ -1,9 +1,11 @@
+import { useI18n } from '../i18n';
 import { INSTAGRAM_URL, SETTINGS, WHATSAPP_URL, telHref } from '../data/barbershop';
 
 export function Footer() {
+  const { p } = useI18n();
   const links = [
     { label: `MEN SPACE © ${new Date().getFullYear()}` },
-    { label: SETTINGS.addressShort, href: '#location' },
+    { label: p(SETTINGS, 'addressShort'), href: '#location' },
     { label: SETTINGS.phoneDisplay, href: telHref(SETTINGS.phone) },
     ...(WHATSAPP_URL ? [{ label: 'WhatsApp', href: WHATSAPP_URL }] : []),
     ...(INSTAGRAM_URL ? [{ label: 'Instagram', href: INSTAGRAM_URL }] : []),

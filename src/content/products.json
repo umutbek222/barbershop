@@ -5,21 +5,39 @@
       "name": "Тоо арчасы & Кедр — Сакал майы",
       "volume": "50 мл",
       "notes": "Суук сыгылган жожоба, арган жана кыргыз тоолорунун табигый арча эфир майы.",
-      "priceKgs": 1650
+      "priceKgs": 1650,
+      "name_ru": "Можжевельник и кедр — масло для бороды",
+      "name_en": "Juniper & Cedar — beard oil",
+      "volume_ru": "50 мл",
+      "volume_en": "50 ml",
+      "notes_ru": "Масла жожоба и арганы холодного отжима с эфирным маслом можжевельника.",
+      "notes_en": "Cold-pressed jojoba and argan oils with juniper essential oil."
     },
     {
       "id": "basalt-matte-clay",
       "name": "Базальт глинасы — Матовый фиксация",
       "volume": "100 г",
       "notes": "Жылтырабаган табигый көлөм, чачты оорлотпойт жана оңой жуулат.",
-      "priceKgs": 1450
+      "priceKgs": 1450,
+      "name_ru": "Базальтовая глина — матовая фиксация",
+      "name_en": "Basalt clay — matte hold",
+      "volume_ru": "100 г",
+      "volume_en": "100 g",
+      "notes_ru": "Естественный объём без блеска, не утяжеляет волосы и легко смывается.",
+      "notes_en": "Natural, shine-free volume that doesn't weigh hair down and washes out easily."
     },
     {
       "id": "sage-aftershave",
       "name": "Шалфей & Ментол — Кыруудан кийинки бальзам",
       "volume": "75 мл",
       "notes": "Теринин кызаруусун дароо басуучу спиртсиз нымдандыруучу формула.",
-      "priceKgs": 1800
+      "priceKgs": 1800,
+      "name_ru": "Шалфей и ментол — бальзам после бритья",
+      "name_en": "Sage & Menthol — aftershave balm",
+      "volume_ru": "75 мл",
+      "volume_en": "75 ml",
+      "notes_ru": "Увлажняющая формула без спирта, быстро снимает покраснение.",
+      "notes_en": "Alcohol-free moisturising formula that calms redness fast."
     }
   ]
 }

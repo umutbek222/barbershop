@@ -34,5 +34,5 @@ export function TwoGisMap({ lat, lon, label }: { lat: number; lon: number; label
     };
   }, [lat, lon, label]);
 
-  return <div ref={ref} className="w-full h-full" role="region" aria-label={`2ГИС картасы: ${label}`} />;
+  return <div ref={ref} className="w-full h-full" role="region" aria-label={`2GIS: ${label}`} />;
 }
