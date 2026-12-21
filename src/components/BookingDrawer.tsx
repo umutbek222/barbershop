@@ -7,6 +7,7 @@ import {
   BOOKING_WHATSAPP,
   SETTINGS,
   TIME_SLOTS,
+  isBreakTime,
   formatKgs,
   getUpcomingDays,
   isSlotTaken,
@@ -31,12 +32,10 @@ interface ConfirmedBooking {
   time: string;
   clientName: string;
   clientPhone: string;
-  drink: string;
   totalKgs: number;
   productNames: string[];
 }
 
-const DRINKS = ['Эспрессо', 'Тоо чөп чайы', 'Суу'] as const;
 
 export function BookingDrawer({
   isOpen,
@@ -51,7 +50,6 @@ export function BookingDrawer({
   const days = useMemo(() => getUpcomingDays(6), []);
   const [selectedDateIso, setSelectedDateIso] = useState<string>(() => days[0]?.iso ?? '');
   const [selectedTime, setSelectedTime] = useState<string>('14:30');
-  const [drink, setDrink] = useState<string>(DRINKS[0]);
   const [clientName, setClientName] = useState('');
   const [clientPhone, setClientPhone] = useState('+996 ');
   const [formError, setFormError] = useState<string | null>(null);
@@ -121,7 +119,6 @@ export function BookingDrawer({
       `Күнү жана убактысы: ${activeDay.weekday}, ${d}.${mo}.${y} · ${selectedTime}`,
       `Аты-жөнү: ${trimmedName}`,
       `Телефон: ${clientPhone.trim()}`,
-      `Суусундук: ${drink}`,
       ...(productNames.length ? [`Каражаттар: ${productNames.join(', ')}`] : []),
       `Жалпы сумма: ${formatKgs(totalKgs)}`,
     ].join('\n');
@@ -137,7 +134,6 @@ export function BookingDrawer({
       time: selectedTime,
       clientName: trimmedName,
       clientPhone: clientPhone.trim(),
-      drink,
       totalKgs,
       productNames,
     });
@@ -248,10 +244,6 @@ export function BookingDrawer({
                   <dd className="text-right text-[#171A20]">
                     {confirmed.clientName} ({confirmed.clientPhone})
                   </dd>
-                </div>
-                <div className="py-3.5 flex justify-between gap-4">
-                  <dt className="text-[#5C5E62]">Суусундук</dt>
-                  <dd className="text-right text-[#171A20]">{confirmed.drink}</dd>
                 </div>
                 {confirmed.productNames.length > 0 && (
                   <div className="py-3.5 flex justify-between gap-4">
@@ -398,6 +390,9 @@ export function BookingDrawer({
                   Бул күнү бош убакыт жок. Башка күндү же устаны тандаңыз.
                 </p>
               )}
+              {SETTINGS.breakNote && TIME_SLOTS.some((time) => isBreakTime(selectedDateIso, time)) && (
+                <p className="text-[13px] text-[#5C5E62]">{SETTINGS.breakNote}</p>
+              )}
               <div className="grid grid-cols-4 gap-2">
                 {TIME_SLOTS.map((time) => {
                   const isOccupied = isSlotTaken(selectedBarberId, selectedDateIso, time);
@@ -424,29 +419,9 @@ export function BookingDrawer({
               </div>
             </div>
 
-            {/* 5. Complimentary Drink & Optional Apothecary */}
+            {/* 5. Optional products */}
+            {selectedProducts.length > 0 && (
             <div className="space-y-3 pt-2 border-t border-[#171A20]/10">
-              <span className="block text-[13px] font-medium text-[#171A20]">
-                Кошумча суусундук (акысыз)
-              </span>
-              <div className="flex flex-wrap gap-2">
-                {DRINKS.map((item) => (
-                  <button
-                    key={item}
-                    type="button"
-                    onClick={() => setDrink(item)}
-                    className={`min-h-[36px] px-3.5 py-1.5 text-[12px] rounded-[4px] border transition-colors cursor-pointer ${
-                      drink === item
-                        ? 'bg-[#171A20] text-white border-[#171A20] font-semibold'
-                        : 'bg-[#F4F4F4] text-[#5C5E62] border-[#171A20]/15 hover:text-[#171A20]'
-                    }`}
-                  >
-                    {item}
-                  </button>
-                ))}
-              </div>
-
-              {selectedProducts.length > 0 && (
                 <div className="pt-2 space-y-2">
                   <span className="block text-[12px] text-[#5C5E62]">
                     Бронго кошулган каражаттар:
@@ -475,8 +450,8 @@ export function BookingDrawer({
                     ))}
                   </div>
                 </div>
-              )}
             </div>
+              )}
 
             {/* 6. Contact Info */}
             <div className="space-y-4 pt-2 border-t border-[#171A20]/10">

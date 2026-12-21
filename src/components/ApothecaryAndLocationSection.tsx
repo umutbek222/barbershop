@@ -42,7 +42,7 @@ export function ApothecaryAndLocationSection({
     { label: 'Телефон', value: SETTINGS.phoneDisplay, href: telHref(SETTINGS.phone) },
     ...(WHATSAPP_URL ? [{ label: 'WhatsApp', value: WHATSAPP_DISPLAY, href: WHATSAPP_URL }] : []),
     ...(INSTAGRAM_URL ? [{ label: 'Instagram', value: `@${INSTAGRAM_HANDLE}`, href: INSTAGRAM_URL }] : []),
-    { label: 'Иш убактысы', value: SETTINGS.workHours, note: SETTINGS.workDays },
+    { label: 'Иш убактысы', value: SETTINGS.workHours, note: [SETTINGS.workDays, SETTINGS.breakNote].filter(Boolean).join(' · ') },
     { label: 'Төлөм', value: SETTINGS.payment },
   ];
 

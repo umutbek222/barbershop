@@ -126,6 +126,8 @@ export interface SiteSettings {
   mapLat?: number;
   mapLon?: number;
   twoGisFirmId?: string;
+  breaks?: { weekday: number | string; from: string; to: string }[];
+  breakNote?: string;
 }
 
 export const SETTINGS: SiteSettings = settingsContent as SiteSettings;
@@ -165,7 +167,23 @@ export function isBarberBusy(barber: BarberProfile, dateIso: string, time: strin
 }
 
 /** True when the slot can't be booked: in the past, or the chosen barber (or every barber) is busy. */
+const toMin = (t: string) => {
+  const [h, m] = String(t).split(':').map(Number);
+  return (h || 0) * 60 + (m || 0);
+};
+
+/** Перерыв салона (например, пятница 13:00–14:30) — запись на это время закрыта. */
+export function isBreakTime(dateIso: string, time: string): boolean {
+  const [y, mo, d] = dateIso.split('-').map(Number);
+  const weekday = new Date(y, mo - 1, d).getDay(); // 0 = жекшемби, 5 = жума
+  const t = toMin(time);
+  return (SETTINGS.breaks ?? []).some(
+    (b) => Number(b.weekday) === weekday && t >= toMin(b.from) && t < toMin(b.to),
+  );
+}
+
 export function isSlotTaken(barberId: string, dateIso: string, time: string, now = new Date()): boolean {
+  if (isBreakTime(dateIso, time)) return true;
   if (dateIso === localIsoDate(now)) {
     const [h, m] = time.split(':').map(Number);
     if (h * 60 + m <= now.getHours() * 60 + now.getMinutes()) return true;

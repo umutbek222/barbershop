@@ -10,5 +10,13 @@
   "workHours": "09:00 – 22:00",
   "payment": "Накталай, Visa/Mastercard, QR (MBank)",
   "mapLat": 42.8772,
-  "mapLon": 74.5846
+  "mapLon": 74.5846,
+  "breaks": [
+    {
+      "weekday": 5,
+      "from": "13:00",
+      "to": "14:30"
+    }
+  ],
+  "breakNote": "Жума: 13:00 – 14:30 жабык"
 }

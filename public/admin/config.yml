@@ -37,6 +37,27 @@ collections:
           - { name: twoGisFirmId, label: 'ID филиала в 2ГИС', widget: string, required: false, hint: 'Цифры из ссылки 2ГИС после /firm/ — тогда на карте будет ваша карточка' }
           - { name: workDays, label: 'Рабочие дни', widget: string, hint: 'Например: Дүйшөмбү — Жекшемби' }
           - { name: workHours, label: 'Часы работы', widget: string, hint: 'Например: 09:00 – 22:00' }
+          - name: breaks
+            label: 'Перерывы (запись закрыта)'
+            label_singular: перерыв
+            widget: list
+            required: false
+            summary: '{{fields.weekday}}: {{fields.from}}–{{fields.to}}'
+            fields:
+              - name: weekday
+                label: День недели
+                widget: select
+                options:
+                  - { label: 'Понедельник', value: 1 }
+                  - { label: 'Вторник', value: 2 }
+                  - { label: 'Среда', value: 3 }
+                  - { label: 'Четверг', value: 4 }
+                  - { label: 'Пятница', value: 5 }
+                  - { label: 'Суббота', value: 6 }
+                  - { label: 'Воскресенье', value: 0 }
+              - { name: from, label: 'С (например 13:00)', widget: string }
+              - { name: to, label: 'До (например 14:30)', widget: string }
+          - { name: breakNote, label: 'Перерыв — как написать на сайте', widget: string, required: false, hint: 'Например: Жума: 13:00 – 14:30 жабык' }
           - { name: payment, label: 'Способы оплаты', widget: string }
 
       - name: schedule
