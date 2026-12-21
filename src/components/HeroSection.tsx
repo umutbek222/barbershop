@@ -1,6 +1,10 @@
 import { ArrowRight } from 'lucide-react';
 import { ResilientImage } from './ResilientImage';
-import { SETTINGS } from '../data/barbershop';
+import { SERVICES, SETTINGS, formatKgs } from '../data/barbershop';
+
+const prices = SERVICES.map((s) => s.priceKgs).filter((n) => n > 0);
+const minPrice = prices.length ? Math.min(...prices) : 0;
+const maxPrice = prices.length ? Math.max(...prices) : 0;
 
 interface HeroSectionProps {
   onOpenBooking: () => void;
@@ -81,15 +85,15 @@ export function HeroSection({ onOpenBooking }: HeroSectionProps) {
           </div>
           <div className="py-5 pl-4 lg:px-6">
             <div className="font-mono tabular-nums text-[20px] sm:text-[22px] font-medium text-[#F5F5F5]">
-              45 – 90 мүн
+              {SERVICES.length} кызмат
             </div>
-            <div className="mt-1 text-[13px] text-[#9A9A9A]">Ар бир сеанс узактыгы</div>
+            <div className="mt-1 text-[13px] text-[#9A9A9A]">Чач, сакал жана бетке кам көрүү</div>
           </div>
           <div className="py-5 pr-4 lg:px-6">
             <div className="font-mono tabular-nums text-[20px] sm:text-[22px] font-medium text-[#F5F5F5]">
-              4.9 / 5.0
+              {formatKgs(minPrice).replace(" сом", "")} – {formatKgs(maxPrice)}
             </div>
-            <div className="mt-1 text-[13px] text-[#9A9A9A]">1 400+ туруктуу коноктор</div>
+            <div className="mt-1 text-[13px] text-[#9A9A9A]">Кызмат баалары</div>
           </div>
           <div className="py-5 pl-4 lg:px-6 lg:last:pr-0">
             <div className="font-mono tabular-nums text-[20px] sm:text-[22px] font-medium text-[#F5F5F5]">

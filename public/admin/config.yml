@@ -132,6 +132,7 @@ collections:
       - name: reviews
         label: Отзывы
         file: src/content/reviews.json
+        description: 'Только настоящие отзывы клиентов. Если список пустой — блок отзывов на сайте не показывается.'
         fields:
           - name: items
             label: Отзывы

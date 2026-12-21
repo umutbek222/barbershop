@@ -129,13 +129,14 @@ export function MastersAndCraftSection({
                       Тынч зал & Жеке жазуу
                     </div>
                     <p className="mt-1 text-[13px] text-[#9A9A9A]">
-                      Болгону 4 отургуч, акустикалык комфорт жана кезексиз кабыл алуу.
+                      Тынч атмосфера жана алдын ала жазылуу менен кезексиз кабыл алуу.
                     </p>
                   </div>
                 </div>
               </div>
 
               {/* Attributed Testimonials Adjacent to Standard Claims */}
+              {TESTIMONIALS.length > 0 && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-6 border-t border-[#F5F5F5]/10">
                 {TESTIMONIALS.map((item) => (
                   <blockquote key={item.id} className="space-y-3">
@@ -145,12 +146,13 @@ export function MastersAndCraftSection({
                     <footer className="text-[12px] text-[#9A9A9A]">
                       <div className="font-semibold text-[#F5F5F5]">{item.author}</div>
                       <div>
-                        {item.role} · {item.company}
+                        {[item.role, item.company].filter(Boolean).join(' · ')}
                       </div>
                     </footer>
                   </blockquote>
                 ))}
               </div>
+              )}
 
               <div>
                 <button
