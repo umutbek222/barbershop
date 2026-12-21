@@ -345,12 +345,12 @@ function detectLang(): Lang {
   try {
     const url = new URLSearchParams(window.location.search).get('lang');
     if (url === 'ky' || url === 'ru' || url === 'en') return url;
-    const saved = localStorage.getItem('lang');
+    const saved = localStorage.getItem('site-lang');
     if (saved === 'ky' || saved === 'ru' || saved === 'en') return saved;
   } catch {
     /* ignore */
   }
-  return 'ky';
+  return 'ru';
 }
 
 type Ctx = {
@@ -371,17 +371,19 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = lang;
-    try {
-      localStorage.setItem('lang', lang);
-    } catch {
-      /* ignore */
-    }
   }, [lang]);
 
   const value = useMemo<Ctx>(
     () => ({
       lang,
-      setLang: setLangState,
+      setLang: (l: Lang) => {
+        setLangState(l);
+        try {
+          localStorage.setItem('site-lang', l); // запоминаем только выбор клиента
+        } catch {
+          /* ignore */
+        }
+      },
       t: (key) => UI[lang][key] ?? UI.ky[key],
       p: (obj, field) => pick(obj, field, lang),
       weekday: (d) => WEEKDAYS[lang][d.getDay()],
