@@ -1,6 +1,6 @@
-import { BARBERS, BarberProfile, TESTIMONIALS } from '../data/barbershop';
-import { ResilientImage } from './ResilientImage';
+import { BarberProfile, TESTIMONIALS } from '../data/barbershop';
 import { Btn, SectionTitle } from './ui';
+import { MastersCarousel } from './MastersCarousel';
 import { useI18n, type UIKey } from '../i18n';
 
 interface MastersAndCraftSectionProps {
@@ -17,34 +17,7 @@ export function MastersAndCraftSection({ onSelectBarber, onOpenBooking }: Master
       <section id="masters" className="bg-[#F4F4F4] py-20 sm:py-28 scroll-mt-14">
         <div className="max-w-[1280px] mx-auto px-5 sm:px-8">
           <SectionTitle title={t('masters.title')} subtitle={t('masters.subtitle')} />
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {BARBERS.map((b) => (
-              <article key={b.id} className="bg-white rounded-[8px] overflow-hidden flex flex-col">
-                <div className="aspect-[4/5] overflow-hidden bg-[#E9E9E9]">
-                  <ResilientImage
-                    src={b.image}
-                    alt={`${p(b, 'name')} — ${p(b, 'role')}`}
-                    fallbackTitle={p(b, 'name')}
-                    className="w-full h-full object-cover object-top transition-transform duration-500 hover:scale-[1.03]"
-                  />
-                </div>
-                <div className="p-6 flex flex-col flex-1 gap-4">
-                  <div className="flex-1">
-                    <h3 className="text-[22px] font-medium text-[#171A20]">{p(b, 'name')}</h3>
-                    <p className="mt-1 text-[14px] text-[#5C5E62]">
-                      {p(b, 'role')}
-                      {b.experienceYears ? ` · ${b.experienceYears} ${t('masters.years')}` : ''}
-                    </p>
-                    {b.specialty && <p className="mt-3 text-[14px] text-[#393C41]">{p(b, 'specialty')}</p>}
-                    {b.availableDays && <p className="mt-1 text-[13px] text-[#5C5E62]">{p(b, 'availableDays')}</p>}
-                  </div>
-                  <Btn variant="solid" className="w-full" onClick={() => onSelectBarber(b)}>
-                    {t('masters.book')}
-                  </Btn>
-                </div>
-              </article>
-            ))}
-          </div>
+          <MastersCarousel onSelectBarber={onSelectBarber} />
         </div>
       </section>
 
