@@ -123,6 +123,9 @@ export interface SiteSettings {
   workDays: string;
   workHours: string;
   payment: string;
+  mapLat?: number;
+  mapLon?: number;
+  twoGisFirmId?: string;
 }
 
 export const SETTINGS: SiteSettings = settingsContent as SiteSettings;

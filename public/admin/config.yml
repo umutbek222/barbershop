@@ -32,6 +32,9 @@ collections:
           - { name: addressShort, label: 'Адрес коротко', widget: string, hint: 'Например: Эркиндик бульвары, 42' }
           - { name: addressFull, label: 'Адрес полностью', widget: string, hint: 'Например: Бишкек ш., Эркиндик бульвары, 42' }
           - { name: addressNote, label: 'Как найти (под адресом)', widget: string, required: false }
+          - { name: mapLat, label: 'Карта: широта (lat)', widget: number, value_type: float, required: false, hint: 'Координаты точки на карте 2ГИС, например 42.87' }
+          - { name: mapLon, label: 'Карта: долгота (lon)', widget: number, value_type: float, required: false, hint: 'Например 74.61' }
+          - { name: twoGisFirmId, label: 'ID филиала в 2ГИС', widget: string, required: false, hint: 'Цифры из ссылки 2ГИС после /firm/ — тогда на карте будет ваша карточка' }
           - { name: workDays, label: 'Рабочие дни', widget: string, hint: 'Например: Дүйшөмбү — Жекшемби' }
           - { name: workHours, label: 'Часы работы', widget: string, hint: 'Например: 09:00 – 22:00' }
           - { name: payment, label: 'Способы оплаты', widget: string }

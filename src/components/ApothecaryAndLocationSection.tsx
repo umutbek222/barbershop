@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Check, Copy, MapPin, Phone, Plus } from 'lucide-react';
 import { APOTHECARY_ITEMS, ApothecaryItem, SETTINGS, formatKgs, telHref } from '../data/barbershop';
 import { ResilientImage } from './ResilientImage';
+import { AddressMaps } from './AddressMaps';
 
 interface ApothecaryAndLocationSectionProps {
   selectedProductIds: string[];
@@ -151,15 +152,6 @@ export function ApothecaryAndLocationSection({
                 >
                   Онлайн жазылуу
                 </button>
-                <a
-                  href={`https://2gis.kg/bishkek/search/${encodeURIComponent(SETTINGS.addressFull)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="min-h-[44px] px-5 py-2.5 border border-[#F5F5F5]/20 hover:border-[#D4D4D4] text-[#F5F5F5] text-[13px] font-medium rounded-sm transition-colors inline-flex items-center gap-2"
-                >
-                  <MapPin className="w-4 h-4 text-[#9A9A9A]" aria-hidden="true" />
-                  <span>2ГИС'тен ачуу</span>
-                </a>
                 <button
                   type="button"
                   onClick={handleCopyAddress}
@@ -222,6 +214,7 @@ export function ApothecaryAndLocationSection({
               </div>
             </div>
           </div>
+          <AddressMaps />
         </div>
       </section>
     </>
