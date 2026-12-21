@@ -21,11 +21,11 @@ export function ResilientImage({
       <div
         role="img"
         aria-label={alt}
-        className={`flex flex-col items-center justify-center bg-[#141416] border border-[#F4F1EA]/10 text-[#A6A29A] p-6 text-center ${className}`}
+        className={`flex flex-col items-center justify-center bg-[#141416] border border-[#F5F5F5]/10 text-[#9A9A9A] p-6 text-center ${className}`}
       >
-        <Scissors className="w-7 h-7 text-[#C6A46C] mb-3 stroke-[1.5]" aria-hidden="true" />
-        <span className="font-display text-lg text-[#F4F1EA]">
-          {fallbackTitle ?? 'УСТА · Бишкек'}
+        <Scissors className="w-7 h-7 text-[#D4D4D4] mb-3 stroke-[1.5]" aria-hidden="true" />
+        <span className="font-display text-lg text-[#F5F5F5]">
+          {fallbackTitle ?? 'MEN SPACE'}
         </span>
       </div>
     );

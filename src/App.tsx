@@ -35,7 +35,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0B0B0C] text-[#F4F1EA] flex flex-col">
+    <div className="min-h-screen bg-[#0B0B0C] text-[#F5F5F5] flex flex-col">
       <Header
         onOpenBooking={() => setBookingOpen(true)}
         selectedProductCount={selectedProductIds.length}
