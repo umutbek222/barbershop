@@ -96,8 +96,8 @@ export function MastersAndCraftSection({
             <div className="lg:col-span-6 overflow-hidden rounded-sm border border-[#F5F5F5]/10 bg-[#0B0B0C]">
               <ResilientImage
                 src="src/assets/images/ritual_hot_towel_shave_1796547595689.jpg"
-                alt="Ысык сүлгү жана устара менен салттуу кыруу ритуалы"
-                fallbackTitle="Салттуу кыруу ритуалы"
+                alt="MEN SPACE барбершобундагы тейлөө"
+                fallbackTitle="MEN SPACE"
                 className="w-full h-full min-h-[320px] object-cover"
               />
             </div>
@@ -109,19 +109,19 @@ export function MastersAndCraftSection({
                   Атмосфера жана стандарт
                 </p>
                 <h2 className="font-display text-3xl sm:text-4xl font-light text-[#F5F5F5] leading-[1.15] text-balance">
-                  Шашпаган тейлөө, арча жыты жана стерилдүү тактык
+                  Шашпаган тейлөө, тазалык жана так иш
                 </h2>
                 <p className="mt-4 text-[15px] leading-[1.65] text-[#9A9A9A]">
-                  Биздин отургучта шашылыш сөздөр болбойт. Ар бир сеанс жылуу эвкалипт жана кыргыз арчасынын буусуна басылган сүлгү, жаңы ачылуучу жапон Feather устарасы жана кааласаңыз — эспрессо же тоо чөп чайы менен коштолот.
+                  Ар бир кардарга убакыт бөлөбүз: устат сиздин каалооңузду угуп, чачыңыздын түзүлүшүнө жана бетиңизге ылайык форманы сунуштайт. Жыйынтыгында — таза контур, так сызыктар жана үйдө оңой жасалгалануучу чач.
                 </p>
 
                 <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 pt-6 border-t border-[#F5F5F5]/10">
                   <div>
                     <div className="text-[14px] font-semibold text-[#F5F5F5]">
-                      3 баскычтуу стерилизация
+                      Таза шаймандар
                     </div>
                     <p className="mt-1 text-[13px] text-[#9A9A9A]">
-                      Бардык металл шаймандар ар бир коноктон кийин автоклавдан өтөт.
+                      Ар бир кардардан кийин шаймандар тазаланат жана дезинфекцияланат.
                     </p>
                   </div>
                   <div>

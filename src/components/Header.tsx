@@ -13,7 +13,7 @@ export function Header({ onOpenBooking, selectedProductCount }: HeaderProps) {
   const navItems = [
     { href: '#services', label: 'Кызматтар' },
     { href: '#masters', label: 'Усталар' },
-    { href: '#ritual', label: 'Ритуал' },
+    { href: '#ritual', label: 'Биз жөнүндө' },
     { href: '#location', label: 'Дарек' },
   ];
 
