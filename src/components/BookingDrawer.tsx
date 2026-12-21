@@ -561,7 +561,7 @@ export function BookingDrawer({
             {/* Нижняя кнопка */}
             <div
               className={`shrink-0 px-4 sm:px-6 py-4 bg-white ${
-                page ? (screen === 'menu' || screen === 'services' || screen === 'info' ? 'sticky bottom-0 border-t border-[#171A20]/8' : 'hidden') : 'border-t border-[#171A20]/8'
+                page ? ((screen === 'menu' && ready) || screen === 'services' || screen === 'info' ? 'sticky bottom-0 border-t border-[#171A20]/8' : 'hidden') : 'border-t border-[#171A20]/8'
               }`}
             >
               {screen === 'services' ? (
@@ -575,9 +575,13 @@ export function BookingDrawer({
                   {t('info.book')}
                 </BigButton>
               ) : screen === 'menu' ? (
-                <BigButton key="submit" type="submit" form="booking-form" disabled={!ready}>
-                  {ready ? `${t('book.submit')} · ${formatKgs(totalKgs)}` : t('book.chooseAll')}
-                </BigButton>
+                ready ? (
+                  <BigButton key="submit" type="submit" form="booking-form">
+                    {`${t('book.submit')} · ${formatKgs(totalKgs)}`}
+                  </BigButton>
+                ) : (
+                  <p className="text-center text-[13px] text-[#5C5E62]">{t('book.chooseAll')}</p>
+                )
               ) : null}
             </div>
           </>
