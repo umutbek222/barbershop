@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { BARBERS, BarberProfile } from '../data/barbershop';
 import { useI18n } from '../i18n';
-import { ResilientImage } from './ResilientImage';
+import { BarberAvatar } from './Initials';
 import { Btn } from './ui';
 
 /** 3D-карусель мастеров: активный мастер в центре, соседние — повёрнуты и в глубине. */
@@ -73,18 +73,19 @@ export function MastersCarousel({ onSelectBarber }: { onSelectBarber: (b: Barber
                 pointerEvents: hidden ? 'none' : 'auto',
               }}
             >
-              <ResilientImage
-                src={b.image}
-                alt={`${p(b, 'name')} — ${p(b, 'role')}`}
-                fallbackTitle={p(b, 'name')}
-                className="w-full h-full object-cover object-top pointer-events-none"
+              <BarberAvatar
+                name={p(b, 'name')}
+                image={b.image}
+                dark
+                textClass="text-[96px] sm:text-[120px] font-extralight tracking-wide"
+                className="w-full h-full pointer-events-none"
               />
             </button>
           );
         })}
       </div>
 
-      <div className="mt-8 text-center min-h-[128px]" aria-live="polite">
+      <div className="mt-8 text-center min-h-[72px]" aria-live="polite">
         <h3 className="text-[28px] sm:text-[32px] font-medium text-[#171A20]">{p(current, 'name')}</h3>
         <p className="mt-1 text-[15px] text-[#5C5E62]">
           {p(current, 'role')}

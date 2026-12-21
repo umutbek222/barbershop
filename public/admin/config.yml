@@ -156,7 +156,7 @@ collections:
               - { name: bio, label: 'О мастере (кырг)', widget: text }
               - { name: bio_ru, label: 'О мастере (рус)', widget: text, required: false }
               - { name: bio_en, label: 'О мастере (англ)', widget: text, required: false }
-              - { name: image, label: Фото, widget: image }
+              - { name: image, label: 'Фото (если нет — на сайте будут буквы имени)', widget: image, required: false }
               - { name: availableDays, label: 'Рабочие дни (кырг)', widget: string }
               - { name: availableDays_ru, label: 'Рабочие дни (рус)', widget: string, required: false }
               - { name: availableDays_en, label: 'Рабочие дни (англ)', widget: string, required: false }

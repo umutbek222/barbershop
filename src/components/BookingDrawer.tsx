@@ -15,7 +15,7 @@ import {
 } from '../data/barbershop';
 import { useI18n, type UIKey } from '../i18n';
 import { WhatsAppIcon } from './BrandIcons';
-import { ResilientImage } from './ResilientImage';
+import { BarberAvatar } from './Initials';
 
 interface BookingDrawerProps {
   isOpen: boolean;
@@ -259,7 +259,7 @@ export function BookingDrawer({
                     icon={<Users className="w-5 h-5" />}
                     label={t('book.pickMaster')}
                     value={activeBarber ? p(activeBarber, 'name') : selectedBarberId === 'any' && dateIso ? t('book.anyMaster') : ''}
-                    image={activeBarber?.image}
+                    avatar={activeBarber ? <BarberAvatar name={p(activeBarber, 'name')} image={activeBarber.image} dark className="w-full h-full" /> : undefined}
                     onClick={() => setScreen('master')}
                   />
                   <MenuRow
@@ -370,7 +370,7 @@ export function BookingDrawer({
                           className="w-full flex items-center gap-4 text-left cursor-pointer"
                         >
                           <span className="w-12 h-12 rounded-full overflow-hidden bg-[#F0F0F0] shrink-0">
-                            <ResilientImage src={b.image} alt={p(b, 'name')} className="w-full h-full object-cover object-top" />
+                            <BarberAvatar name={p(b, 'name')} image={b.image} className="w-full h-full" />
                           </span>
                           <span className="flex-1 min-w-0">
                             <span className="block text-[16px] text-[#171A20]">{p(b, 'name')}</span>
@@ -511,13 +511,13 @@ function MenuRow({
   icon,
   label,
   value,
-  image,
+  avatar,
   onClick,
 }: {
   icon: ReactNode;
   label: string;
   value: string;
-  image?: string;
+  avatar?: ReactNode;
   onClick: () => void;
 }) {
   return (
@@ -527,7 +527,7 @@ function MenuRow({
           value ? 'bg-[#171A20] text-white' : 'bg-[#F0F0F0] text-[#171A20]'
         }`}
       >
-        {image ? <ResilientImage src={image} alt="" className="w-full h-full object-cover object-top" /> : icon}
+        {avatar ?? icon}
       </span>
       <span className="flex-1 min-w-0">
         <span className={`block ${value ? 'text-[13px] text-[#5C5E62]' : 'text-[16px] text-[#171A20]'}`}>{label}</span>
