@@ -137,10 +137,10 @@ export function ApothecaryAndLocationSection({
                 Бишкектеги дарек
               </p>
               <h2 className="font-display text-3xl sm:text-4xl font-light text-[#F5F5F5] leading-[1.15] text-balance">
-                Эркиндик бульварындагы жайлуу жай
+                {SETTINGS.addressShort}
               </h2>
               <p className="mt-4 text-[15px] leading-[1.65] text-[#9A9A9A] max-w-lg">
-                Чүй проспектиси менен Токтогул көчөсүнүн ортосундагы жашыл аллеяда жайгашкан. Коноктор үчүн короодо акысыз жеке унаа токтотуучу жай бар.
+                Бизди 2ГИС картасынан оңой табасыз. Келерден мурун онлайн жазылып алыңыз.
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -151,6 +151,15 @@ export function ApothecaryAndLocationSection({
                 >
                   Онлайн жазылуу
                 </button>
+                <a
+                  href={`https://2gis.kg/bishkek/search/${encodeURIComponent(SETTINGS.addressFull)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-h-[44px] px-5 py-2.5 border border-[#F5F5F5]/20 hover:border-[#D4D4D4] text-[#F5F5F5] text-[13px] font-medium rounded-sm transition-colors inline-flex items-center gap-2"
+                >
+                  <MapPin className="w-4 h-4 text-[#9A9A9A]" aria-hidden="true" />
+                  <span>2ГИС'тен ачуу</span>
+                </a>
                 <button
                   type="button"
                   onClick={handleCopyAddress}

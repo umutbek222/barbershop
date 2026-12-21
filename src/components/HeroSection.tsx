@@ -65,8 +65,8 @@ export function HeroSection({ onOpenBooking }: HeroSectionProps) {
               className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B0B0C]/65 via-transparent to-[#0B0B0C]/20"
             />
             <div className="absolute bottom-4 left-5 right-5 flex items-center justify-between text-[12px] text-[#F5F5F5]/85">
-              <span>Бөлмө № 1 · Негизги зал</span>
-              <span className="font-mono tabular-nums">42.8746° N, 74.6078° E</span>
+              <span>MEN SPACE · Бишкек</span>
+              <span>{SETTINGS.addressShort}</span>
             </div>
           </div>
         </div>
@@ -93,9 +93,9 @@ export function HeroSection({ onOpenBooking }: HeroSectionProps) {
           </div>
           <div className="py-5 pl-4 lg:px-6 lg:last:pr-0">
             <div className="font-mono tabular-nums text-[20px] sm:text-[22px] font-medium text-[#F5F5F5]">
-              Эркиндик 42
+              {SETTINGS.addressShort}
             </div>
-            <div className="mt-1 text-[13px] text-[#9A9A9A]">Тарыхый борбор, Бишкек</div>
+            <div className="mt-1 text-[13px] text-[#9A9A9A]">Бишкек</div>
           </div>
         </div>
       </div>
