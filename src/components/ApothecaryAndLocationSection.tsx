@@ -41,7 +41,7 @@ export function ApothecaryAndLocationSection({
   };
 
   const contacts: { label: string; value: string; href?: string; note?: string; brand?: 'whatsapp' | 'instagram' }[] = [
-    { label: t('loc.address'), value: p(SETTINGS, 'addressShort'), note: p(SETTINGS, 'addressNote') },
+    { label: t('loc.address'), value: p(SETTINGS, 'addressShort').replace(/\s+(\S{1,4})$/, '\u00A0$1'), note: p(SETTINGS, 'addressNote') },
     { label: t('loc.phone'), value: SETTINGS.phoneDisplay, href: telHref(SETTINGS.phone) },
     ...(WHATSAPP_URL ? [{ label: 'WhatsApp', value: WHATSAPP_DISPLAY, href: WHATSAPP_URL, brand: 'whatsapp' as const }] : []),
     ...(INSTAGRAM_URL ? [{ label: 'Instagram', value: `@${INSTAGRAM_HANDLE}`, href: INSTAGRAM_URL, brand: 'instagram' as const }] : []),
