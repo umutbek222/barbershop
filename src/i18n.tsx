@@ -110,6 +110,22 @@ const UI = {
     'msg.hello': 'Саламатсызбы! Сайт аркылуу жазылуу:',
     'msg.name': 'Аты-жөнү',
     'msg.phone': 'Телефон',
+    'book.pickMaster': 'Устаны тандоо',
+    'book.pickDate': 'Күнүн жана убактысын тандоо',
+    'book.pickServices': 'Кызматтарды тандоо',
+    'book.nearest': 'Жакынкы бош убакыт',
+    'book.noFreeSoon': 'Жакынкы күндөрү бош убакыт жок',
+    'book.dayFull': 'Бул күнү бош убакыт жок',
+    'book.nearestDate': 'Жакынкы бош күн:',
+    'book.goNearest': 'Жакынкы күнгө өтүү',
+    'book.more': 'дагы',
+    'book.less': 'жыйноо',
+    'book.continue': 'Улантуу',
+    'book.submit': 'Жазылуу',
+    'book.contacts': 'Сиздин маалыматтар',
+    'book.chooseAll': 'Устаны, күндү жана кызматты тандаңыз',
+    'book.back': 'Артка',
+    'book.anyTime': 'Кайсы убакыт болбосун',
   },
   ru: {
     'nav.services': 'Услуги',
@@ -212,6 +228,22 @@ const UI = {
     'msg.hello': 'Здравствуйте! Запись с сайта:',
     'msg.name': 'Имя',
     'msg.phone': 'Телефон',
+    'book.pickMaster': 'Выбрать специалиста',
+    'book.pickDate': 'Выбрать дату и время',
+    'book.pickServices': 'Выбрать услуги',
+    'book.nearest': 'Ближайшее время для записи',
+    'book.noFreeSoon': 'Нет свободного времени в ближайшие дни',
+    'book.dayFull': 'В этот день нет свободного времени',
+    'book.nearestDate': 'Ближайшая доступная дата:',
+    'book.goNearest': 'Перейти к ближайшей дате',
+    'book.more': 'ещё',
+    'book.less': 'свернуть',
+    'book.continue': 'Продолжить',
+    'book.submit': 'Записаться',
+    'book.contacts': 'Ваши данные',
+    'book.chooseAll': 'Выберите специалиста, дату и услугу',
+    'book.back': 'Назад',
+    'book.anyTime': 'Любое время',
   },
   en: {
     'nav.services': 'Services',
@@ -314,6 +346,22 @@ const UI = {
     'msg.hello': 'Hello! Booking from the website:',
     'msg.name': 'Name',
     'msg.phone': 'Phone',
+    'book.pickMaster': 'Choose a barber',
+    'book.pickDate': 'Choose date and time',
+    'book.pickServices': 'Choose services',
+    'book.nearest': 'Next available',
+    'book.noFreeSoon': 'No free time in the coming days',
+    'book.dayFull': 'No free time on this day',
+    'book.nearestDate': 'Nearest available date:',
+    'book.goNearest': 'Go to nearest date',
+    'book.more': 'more',
+    'book.less': 'less',
+    'book.continue': 'Continue',
+    'book.submit': 'Book now',
+    'book.contacts': 'Your details',
+    'book.chooseAll': 'Choose a barber, date and service',
+    'book.back': 'Back',
+    'book.anyTime': 'Any time',
   },
 } as const;
 
@@ -328,6 +376,12 @@ const MONTHS: Record<Lang, string[]> = {
   ky: ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'],
   ru: ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'],
   en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+};
+
+const MONTHS_FULL: Record<Lang, string[]> = {
+  ky: ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'],
+  ru: ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'],
+  en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
 };
 
 /** Текст из админки: поле `title`, `title_ru`, `title_en`. Если перевода нет — кыргызский. */
@@ -361,6 +415,8 @@ type Ctx = {
   weekday: (d: Date) => string;
   dayLabel: (d: Date) => string;
   duration: (min: number) => string;
+  monthName: (d: Date) => string;
+  weekHeaders: string[];
 };
 
 const I18nContext = createContext<Ctx | null>(null);
@@ -388,6 +444,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       p: (obj, field) => pick(obj, field, lang),
       weekday: (d) => WEEKDAYS[lang][d.getDay()],
       dayLabel: (d) => (lang === 'en' ? `${MONTHS.en[d.getMonth()]} ${d.getDate()}` : `${d.getDate()} ${MONTHS[lang][d.getMonth()]}`),
+      monthName: (d) => MONTHS_FULL[lang][d.getMonth()],
+      weekHeaders: [1, 2, 3, 4, 5, 6, 0].map((i) => WEEKDAYS[lang][i]),
       duration: (min) => {
         const h = UI[lang]['dur.hour'];
         const m = UI[lang]['dur.min'];

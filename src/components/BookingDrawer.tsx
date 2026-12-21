@@ -1,19 +1,21 @@
-import { FormEvent, useEffect, useMemo, useState } from 'react';
-import { Check, X } from 'lucide-react';
+import { FormEvent, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { CalendarDays, Check, ChevronLeft, ChevronRight, List, Users, X } from 'lucide-react';
 import {
   APOTHECARY_ITEMS,
   BARBERS,
   SERVICES,
+  SERVICE_CATEGORIES,
   BOOKING_WHATSAPP,
   SETTINGS,
   TIME_SLOTS,
-  isBreakTime,
   formatKgs,
-  getUpcomingDays,
+  isBreakTime,
   isSlotTaken,
+  localIsoDate,
 } from '../data/barbershop';
-import { useI18n } from '../i18n';
+import { useI18n, type UIKey } from '../i18n';
 import { WhatsAppIcon } from './BrandIcons';
+import { ResilientImage } from './ResilientImage';
 
 interface BookingDrawerProps {
   isOpen: boolean;
@@ -38,6 +40,19 @@ interface ConfirmedBooking {
   productNames: string[];
 }
 
+type Screen = 'menu' | 'master' | 'date' | 'services';
+
+const DAYS_AHEAD = 60;
+
+function addDays(base: Date, n: number) {
+  const d = new Date(base.getFullYear(), base.getMonth(), base.getDate());
+  d.setDate(d.getDate() + n);
+  return d;
+}
+function fromIso(iso: string) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
 
 export function BookingDrawer({
   isOpen,
@@ -49,94 +64,137 @@ export function BookingDrawer({
   selectedProductIds,
   onToggleProductId,
 }: BookingDrawerProps) {
-  const { t, p, weekday, dayLabel, duration } = useI18n();
-  const days = useMemo(() => getUpcomingDays(6), []);
-  const dayName = (day: (typeof days)[number]) =>
-    day.offset === 0 ? t('book.today') : day.offset === 1 ? t('book.tomorrow') : weekday(day.date);
-  const [selectedDateIso, setSelectedDateIso] = useState<string>(() => days[0]?.iso ?? '');
-  const [selectedTime, setSelectedTime] = useState<string>('14:30');
+  const { t, p, weekday, dayLabel, duration, monthName, weekHeaders } = useI18n();
+
+  const [screen, setScreen] = useState<Screen>('menu');
+  const [serviceIds, setServiceIds] = useState<string[]>([]);
+  const [dateIso, setDateIso] = useState<string>('');
+  const [time, setTime] = useState<string>('');
+  const [calMonth, setCalMonth] = useState(0); // 0 = текущий месяц
+  const [expanded, setExpanded] = useState<string | null>(null);
   const [clientName, setClientName] = useState('');
   const [clientPhone, setClientPhone] = useState('+996 ');
   const [formError, setFormError] = useState<string | null>(null);
   const [confirmed, setConfirmed] = useState<ConfirmedBooking | null>(null);
 
+  const today = useMemo(() => addDays(new Date(), 0), [isOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+  const allDates = useMemo(
+    () => Array.from({ length: DAYS_AHEAD }, (_, i) => localIsoDate(addDays(today, i))),
+    [today],
+  );
+
+  // При открытии: берём услугу/мастера, выбранные на сайте.
+  useEffect(() => {
+    if (!isOpen) return;
+    setScreen('menu');
+    setConfirmed(null);
+    setFormError(null);
+    setServiceIds((prev) => (selectedServiceId && !prev.includes(selectedServiceId) ? [selectedServiceId] : prev));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
+
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
+      if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', handleKeyDown);
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = originalOverflow;
     };
   }, [isOpen, onClose]);
 
-  const activeService = SERVICES.find((s) => s.id === selectedServiceId) ?? SERVICES[0];
-  const activeBarber = BARBERS.find((b) => b.id === selectedBarberId);
-  const selectedProducts = APOTHECARY_ITEMS.filter((p) => selectedProductIds.includes(p.id));
+  const freeSlots = (barberId: string, iso: string) => TIME_SLOTS.filter((tm) => !isSlotTaken(barberId, iso, tm));
+  const nearestFor = (barberId: string) => {
+    for (const iso of allDates.slice(0, 14)) {
+      const slots = freeSlots(barberId, iso);
+      if (slots.length) return { iso, slots };
+    }
+    return null;
+  };
 
-  const productsSubtotal = selectedProducts.reduce((sum, item) => sum + item.priceKgs, 0);
-  const totalKgs = activeService.priceKgs + productsSubtotal;
-
-  // Keep the selected time on a free slot when the barber or the day changes.
+  // Если выбранное время стало занятым (сменили мастера) — сбрасываем.
   useEffect(() => {
-    if (!isOpen) return;
-    if (selectedTime && !isSlotTaken(selectedBarberId, selectedDateIso, selectedTime)) return;
-    const firstFree = TIME_SLOTS.find((time) => !isSlotTaken(selectedBarberId, selectedDateIso, time));
-    setSelectedTime(firstFree ?? '');
-  }, [isOpen, selectedBarberId, selectedDateIso, selectedTime]);
+    if (dateIso && time && isSlotTaken(selectedBarberId, dateIso, time)) setTime('');
+  }, [selectedBarberId, dateIso, time]);
 
   if (!isOpen) return null;
+
+  const services = SERVICES.filter((s) => serviceIds.includes(s.id));
+  const activeBarber = BARBERS.find((b) => b.id === selectedBarberId);
+  const selectedProducts = APOTHECARY_ITEMS.filter((item) => selectedProductIds.includes(item.id));
+  const totalKgs =
+    services.reduce((sum, s) => sum + s.priceKgs, 0) + selectedProducts.reduce((sum, item) => sum + item.priceKgs, 0);
+  const totalMin = services.reduce((sum, s) => sum + s.durationMin, 0);
+
+  const dayName = (iso: string) => {
+    const idx = allDates.indexOf(iso);
+    const d = fromIso(iso);
+    return idx === 0 ? t('book.today') : idx === 1 ? t('book.tomorrow') : weekday(d);
+  };
+  const dateText = dateIso ? `${dayName(dateIso)}, ${dayLabel(fromIso(dateIso))}${time ? ` · ${time}` : ''}` : '';
+
+  const ready = services.length > 0 && !!dateIso && !!time;
+
+  const toggleService = (id: string) => {
+    setServiceIds((prev) => {
+      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
+      if (next[0]) onChangeServiceId(next[0]);
+      return next;
+    });
+  };
+
+  const pickSlot = (barberId: string, iso: string, tm: string) => {
+    onChangeBarberId(barberId);
+    setDateIso(iso);
+    setTime(tm);
+    setScreen('menu');
+  };
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     const trimmedName = clientName.trim();
-    const digitsCount = clientPhone.replace(/\D/g, '').length;
-
+    if (!ready) {
+      setFormError(t('book.chooseAll'));
+      return;
+    }
     if (trimmedName.length < 2) {
       setFormError(t('book.errName'));
       return;
     }
-    if (digitsCount < 9) {
+    if (clientPhone.replace(/\D/g, '').length < 9) {
       setFormError(t('book.errPhone'));
       return;
     }
-    if (!selectedTime || isSlotTaken(selectedBarberId, selectedDateIso, selectedTime)) {
+    if (isSlotTaken(selectedBarberId, dateIso, time)) {
       setFormError(t('book.noSlots'));
       return;
     }
-
     setFormError(null);
-    const activeDay = days.find((d) => d.iso === selectedDateIso) ?? days[0];
     const barberName = activeBarber ? p(activeBarber, 'name') : t('book.firstFree');
+    const serviceTitle = services.map((s) => p(s, 'title')).join(', ');
     const productNames = selectedProducts.map((item) => p(item, 'name'));
-    const [y, mo, d] = selectedDateIso.split('-');
+    const [y, mo, d] = dateIso.split('-');
     const message = [
       t('msg.hello'),
-      `${t('book.service')}: ${p(activeService, 'title')}`,
+      `${t('book.service')}: ${serviceTitle}`,
       `${t('book.master')}: ${barberName}`,
-      `${t('book.dateTime')}: ${weekday(activeDay.date)}, ${d}.${mo}.${y} · ${selectedTime}`,
+      `${t('book.dateTime')}: ${weekday(fromIso(dateIso))}, ${d}.${mo}.${y} · ${time}`,
       `${t('msg.name')}: ${trimmedName}`,
       `${t('msg.phone')}: ${clientPhone.trim()}`,
       ...(productNames.length ? [`${t('book.products')}: ${productNames.join(', ')}`] : []),
       `${t('book.total')}: ${formatKgs(totalKgs)}`,
     ].join('\n');
-    const whatsappUrl = BOOKING_WHATSAPP
-      ? `https://wa.me/${BOOKING_WHATSAPP}?text=${encodeURIComponent(message)}`
-      : '';
-
+    const whatsappUrl = BOOKING_WHATSAPP ? `https://wa.me/${BOOKING_WHATSAPP}?text=${encodeURIComponent(message)}` : '';
     setConfirmed({
       whatsappUrl,
-      serviceTitle: p(activeService, 'title'),
+      serviceTitle,
       barberName,
-      dateLabel: `${dayName(activeDay)}, ${dayLabel(activeDay.date)}`,
-      time: selectedTime,
+      dateLabel: `${dayName(dateIso)}, ${dayLabel(fromIso(dateIso))}`,
+      time,
       clientName: trimmedName,
       clientPhone: clientPhone.trim(),
       totalKgs,
@@ -145,387 +203,605 @@ export function BookingDrawer({
     if (whatsappUrl) window.open(whatsappUrl, '_blank', 'noopener');
   };
 
-  const handleReset = () => {
-    setConfirmed(null);
-    setFormError(null);
+  const titles: Record<Screen, string> = {
+    menu: 'MEN SPACE',
+    master: t('book.pickMaster'),
+    date: t('book.pickDate'),
+    services: t('book.pickServices'),
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex justify-end"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="booking-drawer-title"
-    >
-      {/* Backdrop */}
-      <div
-        onClick={onClose}
-        aria-hidden="true"
-        className="fixed inset-0 bg-black/40 backdrop-blur-xs transition-opacity"
-      />
+    <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-labelledby="booking-drawer-title">
+      <div onClick={onClose} aria-hidden="true" className="fixed inset-0 bg-black/40 backdrop-blur-xs" />
 
-      {/* Drawer Panel */}
-      <div className="relative z-10 w-full max-w-xl bg-white border-l border-[#171A20]/15 h-full overflow-y-auto flex flex-col justify-between">
-        {/* Drawer Header */}
-        <div className="sticky top-0 z-20 bg-white/95 backdrop-blur-md px-6 py-5 border-b border-[#171A20]/10 flex items-center justify-between gap-4">
-          <div>
-            <p className="text-[12px] text-[#171A20]">{p(SETTINGS, 'addressShort')} · {t('hero.city')}</p>
-            <h2
-              id="booking-drawer-title"
-              className="font-display text-2xl font-light text-[#171A20]"
+      <div className="relative z-10 w-full max-w-[480px] bg-white h-full flex flex-col">
+        {/* Шапка */}
+        <div className="shrink-0 px-4 sm:px-6 pt-4 pb-3 flex items-center gap-3 border-b border-[#171A20]/8">
+          {screen !== 'menu' && !confirmed ? (
+            <button
+              type="button"
+              onClick={() => setScreen('menu')}
+              aria-label={t('book.back')}
+              className="w-10 h-10 -ml-2 inline-flex items-center justify-center rounded-full hover:bg-[#171A20]/5 text-[#171A20] cursor-pointer"
             >
-              {confirmed ? t('book.ready') : t('book.title')}
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          ) : null}
+          <div className="flex-1 min-w-0">
+            <h2 id="booking-drawer-title" className="text-[17px] font-semibold text-[#171A20] truncate">
+              {confirmed ? t('book.ready') : 'MEN SPACE'}
             </h2>
+            <p className="text-[13px] text-[#5C5E62] truncate">{p(SETTINGS, 'addressShort')}</p>
           </div>
-
           <button
             type="button"
             onClick={onClose}
             aria-label={t('book.close')}
-            className="min-w-[42px] min-h-[42px] flex items-center justify-center border border-[#171A20]/15 hover:border-[#171A20] text-[#5C5E62] hover:text-[#171A20] rounded-[4px] transition-colors cursor-pointer"
+            className="w-10 h-10 inline-flex items-center justify-center rounded-full hover:bg-[#171A20]/5 text-[#5C5E62] hover:text-[#171A20] cursor-pointer"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Drawer Body */}
         {confirmed ? (
-          <div className="p-6 sm:p-8 flex-1 flex flex-col justify-between gap-8">
-            <div className="space-y-6">
-              <div className="p-5 bg-[#F4F4F4] border border-[#171A20]/40 rounded-[4px]">
-                <div className="flex items-center gap-2 text-[13px] font-medium text-[#171A20]">
-                  <Check className="w-4 h-4" aria-hidden="true" />
-                  <span>
-                    {confirmed.whatsappUrl
-                      ? t('book.lastStep')
-                      : t('book.callUs')}
-                  </span>
-                </div>
-                <p className="mt-2 text-[13px] text-[#5C5E62]">
-                  {confirmed.whatsappUrl
-                    ? t('book.adminConfirms')
-                    : `${t('loc.phone')}: ${SETTINGS.phoneDisplay}`}
-                </p>
-                {confirmed.whatsappUrl ? (
-                  <a
-                    href={confirmed.whatsappUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-4 min-h-[46px] w-full inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#25D366] hover:bg-[#1EBE5A] text-white text-[14px] font-semibold rounded-[4px] transition-colors"
-                  >
-                    <WhatsAppIcon className="w-5 h-5" />
-                    {t('book.sendWhatsapp')}
-                  </a>
-                ) : (
-                  <a
-                    href={`tel:+${SETTINGS.phone.replace(/\D/g, '')}`}
-                    className="mt-4 min-h-[46px] w-full inline-flex items-center justify-center px-6 py-3 bg-[#171A20] hover:bg-[#393C41] text-white text-[14px] font-semibold rounded-[4px] transition-colors"
-                  >
-                    {t('book.call')}
-                  </a>
-                )}
-              </div>
-
-              <dl className="divide-y divide-[#171A20]/10 border-t border-b border-[#171A20]/10 text-[14px]">
-                <div className="py-3.5 flex justify-between gap-4">
-                  <dt className="text-[#5C5E62]">{t('book.service')}</dt>
-                  <dd className="text-right font-medium text-[#171A20]">
-                    {confirmed.serviceTitle}
-                  </dd>
-                </div>
-                <div className="py-3.5 flex justify-between gap-4">
-                  <dt className="text-[#5C5E62]">{t('book.master')}</dt>
-                  <dd className="text-right font-medium text-[#171A20]">
-                    {confirmed.barberName}
-                  </dd>
-                </div>
-                <div className="py-3.5 flex justify-between gap-4">
-                  <dt className="text-[#5C5E62]">{t('book.dateTime')}</dt>
-                  <dd className="text-right tabular-nums text-[#171A20]">
-                    {confirmed.dateLabel} · {confirmed.time}
-                  </dd>
-                </div>
-                <div className="py-3.5 flex justify-between gap-4">
-                  <dt className="text-[#5C5E62]">{t('book.client')}</dt>
-                  <dd className="text-right text-[#171A20]">
-                    {confirmed.clientName} ({confirmed.clientPhone})
-                  </dd>
-                </div>
-                {confirmed.productNames.length > 0 && (
-                  <div className="py-3.5 flex justify-between gap-4">
-                    <dt className="text-[#5C5E62]">{t('book.products')}</dt>
-                    <dd className="text-right text-[#171A20]">
-                      {confirmed.productNames.join(', ')}
-                    </dd>
-                  </div>
-                )}
-                <div className="py-4 flex justify-between gap-4 items-baseline">
-                  <dt className="text-[#171A20] font-semibold">{t('book.total')}</dt>
-                  <dd className="tabular-nums text-lg font-semibold text-[#171A20]">
-                    {formatKgs(confirmed.totalKgs)}
-                  </dd>
-                </div>
-              </dl>
-
-              <p className="text-[13px] text-[#5C5E62]">
-                {t('book.addressLabel')}: {p(SETTINGS, 'addressFull')}.
-              </p>
-            </div>
-
-            <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-[#171A20]/10">
-              <button
-                type="button"
-                onClick={handleReset}
-                className="flex-1 min-h-[44px] px-5 py-2.5 border border-[#171A20]/20 hover:border-[#171A20] text-[#171A20] text-[13px] font-medium rounded-[4px] transition-colors cursor-pointer"
-              >
-                {t('book.again')}
-              </button>
-              <button
-                type="button"
-                onClick={onClose}
-                className="flex-1 min-h-[44px] px-5 py-2.5 bg-[#171A20] hover:bg-[#393C41] text-white text-[13px] font-semibold rounded-[4px] transition-colors cursor-pointer"
-              >
-                {t('book.done')}
-              </button>
-            </div>
-          </div>
+          <Success confirmed={confirmed} onAgain={() => setConfirmed(null)} onClose={onClose} />
         ) : (
-          <form onSubmit={handleSubmit} className="p-6 sm:p-8 space-y-7 flex-1">
-            {/* 1. Service */}
-            <div className="space-y-2.5">
-              <label
-                htmlFor="booking-service"
-                className="block text-[13px] font-medium text-[#171A20]"
-              >
-                {t('book.step1')}
-              </label>
-              <select
-                id="booking-service"
-                value={selectedServiceId}
-                onChange={(e) => onChangeServiceId(e.target.value)}
-                className="w-full min-h-[44px] px-3.5 py-2.5 bg-[#F4F4F4] border border-[#171A20]/15 focus:border-[#171A20] text-[#171A20] text-[14px] rounded-[4px] focus:outline-none"
-              >
-                {SERVICES.map((service) => (
-                  <option key={service.id} value={service.id}>
-                    {service.index}. {p(service, 'title')} — {formatKgs(service.priceKgs)} (
-                    {duration(service.durationMin)})
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* 2. Barber */}
-            <div className="space-y-2.5">
-              <span className="block text-[13px] font-medium text-[#171A20]">
-                {t('book.step2')}
-              </span>
-              <div className="grid grid-cols-2 gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => onChangeBarberId('any')}
-                  className={`min-h-[44px] px-3.5 py-2 text-left text-[13px] rounded-[4px] border transition-colors cursor-pointer ${
-                    selectedBarberId === 'any'
-                      ? 'bg-[#171A20] text-white border-[#171A20] font-semibold'
-                      : 'bg-[#F4F4F4] text-[#171A20] border-[#171A20]/15 hover:border-[#171A20]/60'
-                  }`}
-                >
-                  {t('book.anyMaster')}
-                </button>
-                {BARBERS.map((barber) => {
-                  const isActive = selectedBarberId === barber.id;
-                  return (
-                    <button
-                      key={barber.id}
-                      type="button"
-                      onClick={() => onChangeBarberId(barber.id)}
-                      className={`min-h-[44px] px-3.5 py-2 text-left text-[13px] rounded-[4px] border transition-colors cursor-pointer ${
-                        isActive
-                          ? 'bg-[#171A20] text-white border-[#171A20] font-semibold'
-                          : 'bg-[#F4F4F4] text-[#171A20] border-[#171A20]/15 hover:border-[#171A20]/60'
-                      }`}
-                    >
-                      {p(barber, 'name')}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* 3. Date */}
-            <div className="space-y-2.5">
-              <span className="block text-[13px] font-medium text-[#171A20]">
-                {t('book.step3')}
-              </span>
-              <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
-                {days.map((day) => {
-                  const isSelected = selectedDateIso === day.iso;
-                  return (
-                    <button
-                      key={day.iso}
-                      type="button"
-                      onClick={() => setSelectedDateIso(day.iso)}
-                      className={`min-h-[52px] px-2 py-2 flex flex-col items-center justify-center rounded-[4px] border transition-colors cursor-pointer ${
-                        isSelected
-                          ? 'bg-[#171A20] text-white border-[#171A20]'
-                          : 'bg-[#F4F4F4] text-[#171A20] border-[#171A20]/15 hover:border-[#171A20]/60'
-                      }`}
-                    >
-                      <span
-                        className={`text-[11px] ${
-                          isSelected ? 'text-white/80 font-medium' : 'text-[#5C5E62]'
-                        }`}
-                      >
-                        {dayName(day)}
-                      </span>
-                      <span className="tabular-nums text-[12px] font-semibold mt-0.5">
-                        {dayLabel(day.date)}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* 4. Time */}
-            <div className="space-y-2.5">
-              <span className="block text-[13px] font-medium text-[#171A20]">
-                {t('book.step4')}
-              </span>
-              {TIME_SLOTS.every((time) => isSlotTaken(selectedBarberId, selectedDateIso, time)) && (
-                <p className="text-[13px] text-[#5C5E62]">
-                  {t('book.noSlots')}
-                </p>
+          <>
+            <div className="flex-1 overflow-y-auto">
+              {screen !== 'menu' && (
+                <h3 className="px-4 sm:px-6 pt-5 text-[24px] font-bold text-[#171A20]">{titles[screen]}</h3>
               )}
-              {SETTINGS.breakNote && TIME_SLOTS.some((time) => isBreakTime(selectedDateIso, time)) && (
-                <p className="text-[13px] text-[#5C5E62]">{p(SETTINGS, 'breakNote')}</p>
-              )}
-              <div className="grid grid-cols-4 gap-2">
-                {TIME_SLOTS.map((time) => {
-                  const isOccupied = isSlotTaken(selectedBarberId, selectedDateIso, time);
-                  const isSelected = selectedTime === time && !isOccupied;
 
-                  return (
-                    <button
-                      key={time}
-                      type="button"
-                      disabled={isOccupied}
-                      onClick={() => setSelectedTime(time)}
-                      className={`min-h-[40px] px-2 py-2 tabular-nums text-[13px] rounded-[4px] border transition-colors ${
-                        isOccupied
-                          ? 'bg-white text-[#5C5E62]/35 border-[#171A20]/5 line-through cursor-not-allowed'
-                          : isSelected
-                            ? 'bg-[#171A20] text-white border-[#171A20] font-semibold cursor-pointer'
-                            : 'bg-[#F4F4F4] text-[#171A20] border-[#171A20]/15 hover:border-[#171A20]/60 cursor-pointer'
-                      }`}
-                    >
-                      {time}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+              {/* ===== Главное меню ===== */}
+              {screen === 'menu' && (
+                <form id="booking-form" onSubmit={handleSubmit} className="px-4 sm:px-6 py-4">
+                  <MenuRow
+                    icon={<Users className="w-5 h-5" />}
+                    label={t('book.pickMaster')}
+                    value={activeBarber ? p(activeBarber, 'name') : selectedBarberId === 'any' && dateIso ? t('book.anyMaster') : ''}
+                    image={activeBarber?.image}
+                    onClick={() => setScreen('master')}
+                  />
+                  <MenuRow
+                    icon={<CalendarDays className="w-5 h-5" />}
+                    label={t('book.pickDate')}
+                    value={dateText}
+                    onClick={() => {
+                      if (!dateIso) {
+                        const first = allDates.find((iso) => freeSlots(selectedBarberId, iso).length);
+                        if (first) setDateIso(first);
+                      }
+                      setScreen('date');
+                    }}
+                  />
+                  <MenuRow
+                    icon={<List className="w-5 h-5" />}
+                    label={t('book.pickServices')}
+                    value={
+                      services.length
+                        ? `${services.map((s) => p(s, 'title')).join(', ')} · ${formatKgs(services.reduce((a, s) => a + s.priceKgs, 0))}`
+                        : ''
+                    }
+                    onClick={() => setScreen('services')}
+                  />
 
-            {/* 5. Optional products */}
-            {selectedProducts.length > 0 && (
-            <div className="space-y-3 pt-2 border-t border-[#171A20]/10">
-                <div className="pt-2 space-y-2">
-                  <span className="block text-[12px] text-[#5C5E62]">
-                    {t('book.addedProducts')}
-                  </span>
-                  <div className="space-y-1.5">
-                    {selectedProducts.map((product) => (
-                      <div
-                        key={product.id}
-                        className="flex items-center justify-between text-[13px] bg-[#F4F4F4] px-3 py-2 border border-[#171A20]/10 rounded-[4px]"
-                      >
-                        <span className="text-[#171A20]">{p(product, 'name')}</span>
-                        <div className="flex items-center gap-3 shrink-0">
-                          <span className="tabular-nums text-[#171A20]">
-                            {formatKgs(product.priceKgs)}
+                  {selectedProducts.length > 0 && (
+                    <div className="mt-4 rounded-[12px] bg-[#F4F4F4] p-4 space-y-2">
+                      <p className="text-[13px] text-[#5C5E62]">{t('book.addedProducts')}</p>
+                      {selectedProducts.map((item) => (
+                        <div key={item.id} className="flex items-center justify-between gap-3 text-[14px]">
+                          <span className="text-[#171A20]">{p(item, 'name')}</span>
+                          <span className="flex items-center gap-3 shrink-0">
+                            <span className="tabular-nums">{formatKgs(item.priceKgs)}</span>
+                            <button
+                              type="button"
+                              onClick={() => onToggleProductId(item.id)}
+                              aria-label={`${p(item, 'name')} — ${t('book.remove')}`}
+                              className="text-[#5C5E62] hover:text-[#171A20] cursor-pointer"
+                            >
+                              <X className="w-4 h-4" />
+                            </button>
                           </span>
-                          <button
-                            type="button"
-                            onClick={() => onToggleProductId(product.id)}
-                            aria-label={`${p(product, 'name')} — ${t('book.remove')}`}
-                            className="text-[#5C5E62] hover:text-[#171A20] cursor-pointer"
-                          >
-                            <X className="w-3.5 h-3.5" />
-                          </button>
                         </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {ready && (
+                    <div className="mt-6 space-y-3">
+                      <p className="text-[15px] font-semibold text-[#171A20]">{t('book.contacts')}</p>
+                      <input
+                        id="client-name"
+                        type="text"
+                        autoComplete="name"
+                        value={clientName}
+                        onChange={(e) => setClientName(e.target.value)}
+                        placeholder={t('book.name')}
+                        aria-label={t('book.name')}
+                        className="w-full h-12 px-4 rounded-[12px] bg-[#F4F4F4] text-[15px] text-[#171A20] placeholder:text-[#5C5E62] outline-none focus:ring-2 focus:ring-[#171A20]"
+                      />
+                      <input
+                        id="client-phone"
+                        type="tel"
+                        autoComplete="tel"
+                        value={clientPhone}
+                        onChange={(e) => setClientPhone(e.target.value)}
+                        aria-label={t('book.phone')}
+                        className="w-full h-12 px-4 rounded-[12px] bg-[#F4F4F4] text-[15px] tabular-nums text-[#171A20] outline-none focus:ring-2 focus:ring-[#171A20]"
+                      />
+                    </div>
+                  )}
+                  {formError && (
+                    <p role="alert" className="mt-4 text-[13px] text-[#C62828]">
+                      {formError}
+                    </p>
+                  )}
+                </form>
+              )}
+
+              {/* ===== Мастера ===== */}
+              {screen === 'master' && (
+                <div className="px-4 sm:px-6 py-4">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onChangeBarberId('any');
+                      setScreen('menu');
+                    }}
+                    className="w-full flex items-center gap-4 py-3 text-left cursor-pointer"
+                  >
+                    <span className="w-12 h-12 rounded-full bg-[#F0F0F0] inline-flex items-center justify-center text-[#171A20] shrink-0">
+                      <Users className="w-5 h-5" />
+                    </span>
+                    <span className="flex-1 text-[16px] text-[#171A20]">{t('book.anyMaster')}</span>
+                    <Radio on={selectedBarberId === 'any'} />
+                  </button>
+
+                  {BARBERS.map((b) => {
+                    const near = nearestFor(b.id);
+                    return (
+                      <div key={b.id} className={`py-4 border-t border-[#171A20]/8 ${near ? '' : 'opacity-45'}`}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onChangeBarberId(b.id);
+                            setScreen('menu');
+                          }}
+                          className="w-full flex items-center gap-4 text-left cursor-pointer"
+                        >
+                          <span className="w-12 h-12 rounded-full overflow-hidden bg-[#F0F0F0] shrink-0">
+                            <ResilientImage src={b.image} alt={p(b, 'name')} className="w-full h-full object-cover object-top" />
+                          </span>
+                          <span className="flex-1 min-w-0">
+                            <span className="block text-[16px] text-[#171A20]">{p(b, 'name')}</span>
+                            <span className="block text-[13px] text-[#5C5E62]">{p(b, 'role')}</span>
+                          </span>
+                          <Radio on={selectedBarberId === b.id} />
+                        </button>
+                        {near ? (
+                          <>
+                            <p className="mt-3 text-[13px] text-[#5C5E62]">
+                              {t('book.nearest')}{' '}
+                              <span className="font-semibold text-[#171A20]">
+                                {dayName(near.iso)}
+                                {allDates.indexOf(near.iso) > 1 ? `, ${dayLabel(fromIso(near.iso))}` : ''}:
+                              </span>
+                            </p>
+                            <div className="mt-2 flex flex-wrap gap-2">
+                              {near.slots.slice(0, 5).map((tm) => (
+                                <Pill key={tm} onClick={() => pickSlot(b.id, near.iso, tm)}>
+                                  {tm}
+                                </Pill>
+                              ))}
+                            </div>
+                          </>
+                        ) : (
+                          <p className="mt-2 text-[13px] text-[#5C5E62]">{t('book.noFreeSoon')}</p>
+                        )}
                       </div>
-                    ))}
-                  </div>
+                    );
+                  })}
                 </div>
-            </div>
               )}
 
-            {/* 6. Contact Info */}
-            <div className="space-y-4 pt-2 border-t border-[#171A20]/10">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label
-                    htmlFor="client-name"
-                    className="block text-[12px] text-[#5C5E62] mb-1.5"
-                  >
-                    {t('book.name')}
-                  </label>
-                  <input
-                    id="client-name"
-                    type="text"
-                    required
-                    placeholder={t('book.namePh')}
-                    value={clientName}
-                    onChange={(e) => setClientName(e.target.value)}
-                    className="w-full min-h-[42px] px-3.5 py-2 bg-[#F4F4F4] border border-[#171A20]/15 focus:border-[#171A20] text-[#171A20] placeholder:text-[#5C5E62]/50 text-[14px] rounded-[4px] focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor="client-phone"
-                    className="block text-[12px] text-[#5C5E62] mb-1.5"
-                  >
-                    {t('book.phone')}
-                  </label>
-                  <input
-                    id="client-phone"
-                    type="tel"
-                    required
-                    placeholder="+996 555 123 456"
-                    value={clientPhone}
-                    onChange={(e) => setClientPhone(e.target.value)}
-                    className="w-full min-h-[42px] px-3.5 py-2 tabular-nums bg-[#F4F4F4] border border-[#171A20]/15 focus:border-[#171A20] text-[#171A20] placeholder:text-[#5C5E62]/50 text-[14px] rounded-[4px] focus:outline-none"
-                  />
-                </div>
-              </div>
+              {/* ===== Дата и время ===== */}
+              {screen === 'date' && (
+                <DateScreen
+                  today={today}
+                  calMonth={calMonth}
+                  setCalMonth={setCalMonth}
+                  allDates={allDates}
+                  dateIso={dateIso}
+                  setDateIso={(iso) => {
+                    setDateIso(iso);
+                    setTime('');
+                  }}
+                  time={time}
+                  onPickTime={(tm) => {
+                    setTime(tm);
+                    setScreen('menu');
+                  }}
+                  freeSlots={(iso) => freeSlots(selectedBarberId, iso)}
+                  isBreak={(iso) => TIME_SLOTS.some((tm) => isBreakTime(iso, tm))}
+                  monthName={monthName}
+                  weekHeaders={weekHeaders}
+                  dayName={dayName}
+                  dayLabel={(iso) => dayLabel(fromIso(iso))}
+                  t={t}
+                  breakNote={p(SETTINGS, 'breakNote')}
+                />
+              )}
 
-              {formError && (
-                <p
-                  role="alert"
-                  className="text-[13px] text-[#E57373] bg-[#E57373]/10 border border-[#E57373]/30 px-3.5 py-2.5 rounded-[4px]"
-                >
-                  {formError}
-                </p>
+              {/* ===== Услуги ===== */}
+              {screen === 'services' && (
+                <div className="px-4 sm:px-6 py-2">
+                  {SERVICE_CATEGORIES.filter((c) => c.id !== 'all' && SERVICES.some((s) => s.category === c.id)).map((c) => (
+                    <div key={c.id}>
+                      <h4 className="pt-6 pb-1 text-[18px] font-bold text-[#171A20] uppercase tracking-wide">
+                        {t(`cat.${c.id}` as UIKey)}
+                      </h4>
+                      {SERVICES.filter((s) => s.category === c.id).map((s) => {
+                        const on = serviceIds.includes(s.id);
+                        const desc = p(s, 'description');
+                        const open = expanded === s.id;
+                        return (
+                          <div key={s.id} className="py-4 flex gap-4 border-b border-[#171A20]/8 last:border-b-0">
+                            <div className="flex-1 min-w-0">
+                              <button type="button" onClick={() => toggleService(s.id)} className="block text-left cursor-pointer">
+                                <span className="block text-[17px] text-[#171A20]">{p(s, 'title')}</span>
+                              </button>
+                              <p className={`mt-1 text-[14px] text-[#5C5E62] ${open ? '' : 'line-clamp-1'}`}>
+                                {duration(s.durationMin)}
+                                {desc ? ` · ${desc}` : ''}
+                              </p>
+                              {desc && (
+                                <button
+                                  type="button"
+                                  onClick={() => setExpanded(open ? null : s.id)}
+                                  className="text-[13px] text-[#5C5E62] underline underline-offset-2 cursor-pointer"
+                                >
+                                  {open ? t('book.less') : t('book.more')}
+                                </button>
+                              )}
+                              <p className="mt-2 text-[17px] font-semibold text-[#171A20] tabular-nums">{formatKgs(s.priceKgs)}</p>
+                            </div>
+                            <button
+                              type="button"
+                              role="checkbox"
+                              aria-checked={on}
+                              aria-label={p(s, 'title')}
+                              onClick={() => toggleService(s.id)}
+                              className={`mt-1 w-7 h-7 rounded-[8px] border-2 inline-flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
+                                on ? 'bg-[#171A20] border-[#171A20] text-white' : 'border-[#171A20]/20 hover:border-[#171A20]/50'
+                              }`}
+                            >
+                              {on && <Check className="w-4 h-4" strokeWidth={3} />}
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ))}
+                </div>
               )}
             </div>
 
-            {/* Footer Submit */}
-            <div className="pt-4 border-t border-[#171A20]/10 flex items-center justify-between gap-4">
-              <div>
-                <div className="text-[12px] text-[#5C5E62]">{t('book.estimate')}</div>
-                <div className="tabular-nums text-lg font-semibold text-[#171A20]">
-                  {formatKgs(totalKgs)}
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                className="min-h-[46px] px-7 py-3 bg-[#171A20] hover:bg-[#393C41] text-white text-[14px] font-semibold rounded-[4px] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3E6AE1]"
-              >
-                {t('book.confirm')}
-              </button>
+            {/* Нижняя кнопка */}
+            <div className="shrink-0 px-4 sm:px-6 py-4 border-t border-[#171A20]/8 bg-white">
+              {screen === 'services' ? (
+                <BigButton key="continue" onClick={() => setScreen('menu')} disabled={!services.length}>
+                  {services.length
+                    ? `${t('book.continue')} · ${formatKgs(services.reduce((a, s) => a + s.priceKgs, 0))} · ${duration(totalMin)}`
+                    : t('book.continue')}
+                </BigButton>
+              ) : screen === 'menu' ? (
+                <BigButton key="submit" type="submit" form="booking-form" disabled={!ready}>
+                  {ready ? `${t('book.submit')} · ${formatKgs(totalKgs)}` : t('book.chooseAll')}
+                </BigButton>
+              ) : null}
             </div>
-          </form>
+          </>
         )}
+      </div>
+    </div>
+  );
+}
+
+function MenuRow({
+  icon,
+  label,
+  value,
+  image,
+  onClick,
+}: {
+  icon: ReactNode;
+  label: string;
+  value: string;
+  image?: string;
+  onClick: () => void;
+}) {
+  return (
+    <button type="button" onClick={onClick} className="w-full flex items-center gap-4 py-3.5 text-left group cursor-pointer">
+      <span
+        className={`w-12 h-12 rounded-full overflow-hidden inline-flex items-center justify-center shrink-0 ${
+          value ? 'bg-[#171A20] text-white' : 'bg-[#F0F0F0] text-[#171A20]'
+        }`}
+      >
+        {image ? <ResilientImage src={image} alt="" className="w-full h-full object-cover object-top" /> : icon}
+      </span>
+      <span className="flex-1 min-w-0">
+        <span className={`block ${value ? 'text-[13px] text-[#5C5E62]' : 'text-[16px] text-[#171A20]'}`}>{label}</span>
+        {value && <span className="block text-[16px] text-[#171A20] truncate">{value}</span>}
+      </span>
+      <ChevronRight className="w-5 h-5 text-[#5C5E62] group-hover:text-[#171A20] shrink-0" />
+    </button>
+  );
+}
+
+function Radio({ on }: { on: boolean }) {
+  return (
+    <span
+      className={`w-6 h-6 rounded-full border-2 shrink-0 inline-flex items-center justify-center ${
+        on ? 'border-[#171A20]' : 'border-[#171A20]/20'
+      }`}
+      aria-hidden="true"
+    >
+      {on && <span className="w-3 h-3 rounded-full bg-[#171A20]" />}
+    </span>
+  );
+}
+
+function Pill({ children, onClick, active }: { children: ReactNode; onClick: () => void; active?: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`min-w-[64px] h-10 px-4 rounded-full text-[15px] tabular-nums transition-colors cursor-pointer ${
+        active ? 'bg-[#171A20] text-white' : 'bg-[#F0F0F0] text-[#171A20] hover:bg-[#E2E2E2]'
+      }`}
+    >
+      {children}
+    </button>
+  );
+}
+
+function BigButton({
+  children,
+  onClick,
+  disabled,
+  type = 'button',
+  form,
+}: {
+  children: ReactNode;
+  onClick?: () => void;
+  disabled?: boolean;
+  type?: 'button' | 'submit';
+  form?: string;
+}) {
+  return (
+    <button
+      type={type}
+      form={form}
+      onClick={onClick}
+      disabled={disabled}
+      className="w-full min-h-[52px] px-5 rounded-[14px] bg-[#171A20] text-white text-[15px] font-semibold transition-colors hover:bg-[#393C41] disabled:bg-[#E2E2E2] disabled:text-[#5C5E62] cursor-pointer disabled:cursor-default"
+    >
+      {children}
+    </button>
+  );
+}
+
+function DateScreen(props: {
+  today: Date;
+  calMonth: number;
+  setCalMonth: (n: number) => void;
+  allDates: string[];
+  dateIso: string;
+  setDateIso: (iso: string) => void;
+  time: string;
+  onPickTime: (tm: string) => void;
+  freeSlots: (iso: string) => string[];
+  isBreak: (iso: string) => boolean;
+  monthName: (d: Date) => string;
+  weekHeaders: string[];
+  dayName: (iso: string) => string;
+  dayLabel: (iso: string) => string;
+  t: (k: UIKey) => string;
+  breakNote: string;
+}) {
+  const { today, calMonth, setCalMonth, allDates, dateIso, setDateIso, time, onPickTime, freeSlots, t } = props;
+  const first = new Date(today.getFullYear(), today.getMonth() + calMonth, 1);
+  const lastDate = fromIso(allDates[allDates.length - 1]);
+  const maxMonth = (lastDate.getFullYear() - today.getFullYear()) * 12 + lastDate.getMonth() - today.getMonth();
+  const lead = (first.getDay() + 6) % 7; // понедельник первым
+  const daysInMonth = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+  const cells: (string | null)[] = [
+    ...Array.from({ length: lead }, () => null),
+    ...Array.from({ length: daysInMonth }, (_, i) => localIsoDate(new Date(first.getFullYear(), first.getMonth(), i + 1))),
+  ];
+  const slots = dateIso ? freeSlots(dateIso) : [];
+  const nearest = allDates.find((iso) => iso > dateIso && freeSlots(iso).length);
+
+  return (
+    <div className="px-4 sm:px-6 py-4">
+      <div className="flex items-center justify-between">
+        <span className="text-[17px] font-semibold text-[#171A20]">
+          {props.monthName(first)} {first.getFullYear() !== today.getFullYear() ? first.getFullYear() : ''}
+        </span>
+        <div className="flex gap-1">
+          <button
+            type="button"
+            aria-label="‹"
+            disabled={calMonth <= 0}
+            onClick={() => setCalMonth(calMonth - 1)}
+            className="w-9 h-9 rounded-full inline-flex items-center justify-center hover:bg-[#171A20]/5 disabled:opacity-30 cursor-pointer"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+          <button
+            type="button"
+            aria-label="›"
+            disabled={calMonth >= maxMonth}
+            onClick={() => setCalMonth(calMonth + 1)}
+            className="w-9 h-9 rounded-full inline-flex items-center justify-center hover:bg-[#171A20]/5 disabled:opacity-30 cursor-pointer"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
+        </div>
+      </div>
+
+      <div className="mt-3 grid grid-cols-7 text-center text-[12px] text-[#5C5E62]">
+        {props.weekHeaders.map((w) => (
+          <span key={w} className="py-1">
+            {w}
+          </span>
+        ))}
+      </div>
+      <div className="grid grid-cols-7 gap-y-1 text-center">
+        {cells.map((iso, i) => {
+          if (!iso) return <span key={`e${i}`} />;
+          const inRange = allDates.includes(iso);
+          const free = inRange && freeSlots(iso).length > 0;
+          const sel = iso === dateIso;
+          return (
+            <button
+              key={iso}
+              type="button"
+              disabled={!inRange}
+              onClick={() => setDateIso(iso)}
+              className={`mx-auto w-10 h-10 rounded-full text-[15px] tabular-nums transition-colors ${
+                sel
+                  ? 'bg-[#171A20] text-white'
+                  : free
+                    ? 'text-[#171A20] hover:bg-[#F0F0F0] cursor-pointer'
+                    : inRange
+                      ? 'text-[#5C5E62]/50 line-through cursor-pointer'
+                      : 'text-[#5C5E62]/30'
+              }`}
+            >
+              {Number(iso.slice(8))}
+            </button>
+          );
+        })}
+      </div>
+
+      {dateIso && (
+        <div className="mt-6">
+          <p className="text-[15px] font-semibold text-[#171A20]">
+            {props.dayName(dateIso)}, {props.dayLabel(dateIso)}
+          </p>
+          {props.breakNote && props.isBreak(dateIso) && <p className="mt-1 text-[13px] text-[#5C5E62]">{props.breakNote}</p>}
+          {slots.length ? (
+            <div className="mt-3 grid grid-cols-4 gap-2">
+              {slots.map((tm) => (
+                <Pill key={tm} active={tm === time} onClick={() => onPickTime(tm)}>
+                  {tm}
+                </Pill>
+              ))}
+            </div>
+          ) : (
+            <div className="mt-3 rounded-[12px] bg-[#F4F4F4] p-4 text-center">
+              <p className="text-[15px] text-[#171A20]">{t('book.dayFull')}</p>
+              {nearest && (
+                <>
+                  <p className="mt-2 text-[13px] text-[#5C5E62]">
+                    {t('book.nearestDate')} {props.dayName(nearest)}, {props.dayLabel(nearest)}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setDateIso(nearest)}
+                    className="mt-3 h-10 px-5 rounded-full bg-[#171A20] text-white text-[14px] font-medium cursor-pointer"
+                  >
+                    {t('book.goNearest')}
+                  </button>
+                </>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Success({
+  confirmed,
+  onAgain,
+  onClose,
+}: {
+  confirmed: ConfirmedBooking;
+  onAgain: () => void;
+  onClose: () => void;
+}) {
+  const { t, p } = useI18n();
+  const rows: [string, string][] = [
+    [t('book.service'), confirmed.serviceTitle],
+    [t('book.master'), confirmed.barberName],
+    [t('book.dateTime'), `${confirmed.dateLabel} · ${confirmed.time}`],
+    [t('book.client'), `${confirmed.clientName} (${confirmed.clientPhone})`],
+    ...(confirmed.productNames.length ? ([[t('book.products'), confirmed.productNames.join(', ')]] as [string, string][]) : []),
+  ];
+  return (
+    <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-6 flex flex-col gap-6">
+      <div className="rounded-[14px] bg-[#F4F4F4] p-5">
+        <p className="flex items-center gap-2 text-[15px] font-semibold text-[#171A20]">
+          <Check className="w-5 h-5" />
+          {confirmed.whatsappUrl ? t('book.lastStep') : t('book.callUs')}
+        </p>
+        <p className="mt-2 text-[14px] text-[#5C5E62]">
+          {confirmed.whatsappUrl ? t('book.adminConfirms') : `${t('loc.phone')}: ${SETTINGS.phoneDisplay}`}
+        </p>
+        {confirmed.whatsappUrl ? (
+          <a
+            href={confirmed.whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-4 min-h-[52px] w-full inline-flex items-center justify-center gap-2 rounded-[14px] bg-[#25D366] hover:bg-[#1EBE5A] text-white text-[15px] font-semibold transition-colors"
+          >
+            <WhatsAppIcon className="w-5 h-5" />
+            {t('book.sendWhatsapp')}
+          </a>
+        ) : (
+          <a
+            href={`tel:+${SETTINGS.phone.replace(/\D/g, '')}`}
+            className="mt-4 min-h-[52px] w-full inline-flex items-center justify-center rounded-[14px] bg-[#171A20] text-white text-[15px] font-semibold"
+          >
+            {t('book.call')}
+          </a>
+        )}
+      </div>
+
+      <dl className="text-[15px]">
+        {rows.map(([k, v]) => (
+          <div key={k} className="py-3 flex justify-between gap-4 border-b border-[#171A20]/8">
+            <dt className="text-[#5C5E62]">{k}</dt>
+            <dd className="text-right text-[#171A20]">{v}</dd>
+          </div>
+        ))}
+        <div className="py-4 flex justify-between gap-4 items-baseline">
+          <dt className="font-semibold text-[#171A20]">{t('book.total')}</dt>
+          <dd className="text-[18px] font-semibold tabular-nums text-[#171A20]">{formatKgs(confirmed.totalKgs)}</dd>
+        </div>
+      </dl>
+      <p className="text-[13px] text-[#5C5E62]">
+        {t('book.addressLabel')}: {p(SETTINGS, 'addressFull')}.
+      </p>
+
+      <div className="mt-auto flex gap-3">
+        <button
+          type="button"
+          onClick={onAgain}
+          className="flex-1 min-h-[48px] rounded-[14px] bg-[#F0F0F0] text-[#171A20] text-[14px] font-medium cursor-pointer"
+        >
+          {t('book.again')}
+        </button>
+        <button
+          type="button"
+          onClick={onClose}
+          className="flex-1 min-h-[48px] rounded-[14px] bg-[#171A20] text-white text-[14px] font-semibold cursor-pointer"
+        >
+          {t('book.done')}
+        </button>
       </div>
     </div>
   );

@@ -6,11 +6,11 @@ import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { MastersAndCraftSection } from './components/MastersAndCraftSection';
 import { ServicesSection } from './components/ServicesSection';
-import { ApothecaryItem, BarberProfile, SERVICES, ServiceItem } from './data/barbershop';
+import { ApothecaryItem, BarberProfile, ServiceItem } from './data/barbershop';
 
 export default function App() {
   const [bookingOpen, setBookingOpen] = useState(false);
-  const [selectedServiceId, setSelectedServiceId] = useState<string>(SERVICES[0].id);
+  const [selectedServiceId, setSelectedServiceId] = useState<string>('');
   const [selectedBarberId, setSelectedBarberId] = useState<string>('any');
   const [selectedProductIds, setSelectedProductIds] = useState<string[]>([]);
 
