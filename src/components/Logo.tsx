@@ -1,13 +1,23 @@
-/** MEN SPACE wordmark: thin "MEN", light "SPACE", hairline underneath (matches the Instagram logo). */
-export function Logo({ className = '', size = 'md' }: { className?: string; size?: 'md' | 'lg' }) {
-  const text = size === 'lg' ? 'text-[34px] sm:text-[40px]' : 'text-[22px] sm:text-[26px]';
+export function Logo({
+  className = '',
+  size = 'md',
+  tone = 'light',
+}: {
+  className?: string;
+  size?: 'md' | 'lg';
+  tone?: 'light' | 'dark';
+}) {
+  const text = size === 'lg' ? 'text-[34px] sm:text-[40px]' : 'text-[20px] sm:text-[22px]';
+  const men = tone === 'light' ? 'text-white/75' : 'text-[#5C5E62]';
+  const space = tone === 'light' ? 'text-white' : 'text-[#171A20]';
+  const line = tone === 'light' ? 'bg-white/60' : 'bg-[#8C8C8C]';
   return (
     <span className={`inline-flex flex-col items-stretch leading-none ${className}`} aria-label="MEN SPACE">
-      <span className={`font-logo tracking-[0.02em] ${text}`} aria-hidden="true">
-        <span className="font-extralight text-[#BDBDBD]">MEN</span>
-        <span className="font-light text-[#F5F5F5]">SPACE</span>
+      <span className={`font-logo tracking-[0.02em] transition-colors ${text}`} aria-hidden="true">
+        <span className={`font-extralight ${men}`}>MEN</span>
+        <span className={`font-light ${space}`}>SPACE</span>
       </span>
-      <span className="mt-[0.28em] mx-[0.35em] h-px bg-[#8C8C8C]" aria-hidden="true" />
+      <span className={`mt-[0.28em] mx-[0.35em] h-px transition-colors ${line}`} aria-hidden="true" />
     </span>
   );
 }

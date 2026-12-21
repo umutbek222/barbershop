@@ -21,10 +21,10 @@ export function ResilientImage({
       <div
         role="img"
         aria-label={alt}
-        className={`flex flex-col items-center justify-center bg-[#141416] border border-[#F5F5F5]/10 text-[#9A9A9A] p-6 text-center ${className}`}
+        className={`flex flex-col items-center justify-center bg-[#E9E9E9] text-[#5C5E62] p-6 text-center ${className}`}
       >
-        <Scissors className="w-7 h-7 text-[#D4D4D4] mb-3 stroke-[1.5]" aria-hidden="true" />
-        <span className="font-display text-lg text-[#F5F5F5]">
+        <Scissors className="w-7 h-7 text-[#5C5E62] mb-3 stroke-[1.5]" aria-hidden="true" />
+        <span className="font-display text-lg text-[#171A20]">
           {fallbackTitle ?? 'MEN SPACE'}
         </span>
       </div>

@@ -21,14 +21,14 @@ const twoGisLink = SETTINGS.twoGisFirmId
 
 function MapCard({ title, src, href, children }: { title: string; src?: string; href: string; children?: React.ReactNode }) {
   return (
-    <div className="border border-[#F5F5F5]/10 rounded-sm overflow-hidden bg-[#0B0B0C]">
-      <div className="flex items-center justify-between px-4 py-3 border-b border-[#F5F5F5]/10">
-        <span className="text-[14px] font-medium text-[#F5F5F5]">{title}</span>
+    <div className="rounded-[8px] overflow-hidden bg-white">
+      <div className="flex items-center justify-between px-4 py-3 border-b border-[#171A20]/10">
+        <span className="text-[15px] font-medium text-[#171A20]">{title}</span>
         <a
           href={href}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 text-[13px] text-[#9A9A9A] hover:text-[#F5F5F5] transition-colors"
+          className="inline-flex items-center gap-1.5 text-[13px] text-[#5C5E62] hover:text-[#171A20] transition-colors"
         >
           Ачуу <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
         </a>
@@ -39,17 +39,17 @@ function MapCard({ title, src, href, children }: { title: string; src?: string; 
           src={src}
           loading="lazy"
           referrerPolicy="no-referrer-when-downgrade"
-          className="block w-full h-[320px] sm:h-[380px] border-0 bg-[#1A1A1C]"
+          className="block w-full h-[320px] sm:h-[380px] border-0 bg-[#E9E9E9]"
           allowFullScreen
         />
       ) : children ? (
-        <div className="h-[320px] sm:h-[380px] bg-[#1A1A1C]">{children}</div>
+        <div className="h-[320px] sm:h-[380px] bg-[#E9E9E9]">{children}</div>
       ) : (
         <a
           href={href}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex h-[320px] sm:h-[380px] items-center justify-center text-[14px] text-[#9A9A9A] hover:text-[#F5F5F5]"
+          className="flex h-[320px] sm:h-[380px] items-center justify-center text-[14px] text-[#5C5E62] hover:text-[#171A20]"
         >
           {title} картасын ачуу
         </a>

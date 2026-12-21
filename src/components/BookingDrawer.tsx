@@ -160,18 +160,18 @@ export function BookingDrawer({
       <div
         onClick={onClose}
         aria-hidden="true"
-        className="fixed inset-0 bg-black/75 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-black/40 backdrop-blur-xs transition-opacity"
       />
 
       {/* Drawer Panel */}
-      <div className="relative z-10 w-full max-w-xl bg-[#0B0B0C] border-l border-[#F5F5F5]/15 h-full overflow-y-auto flex flex-col justify-between">
+      <div className="relative z-10 w-full max-w-xl bg-white border-l border-[#171A20]/15 h-full overflow-y-auto flex flex-col justify-between">
         {/* Drawer Header */}
-        <div className="sticky top-0 z-20 bg-[#0B0B0C]/95 backdrop-blur-md px-6 py-5 border-b border-[#F5F5F5]/10 flex items-center justify-between gap-4">
+        <div className="sticky top-0 z-20 bg-white/95 backdrop-blur-md px-6 py-5 border-b border-[#171A20]/10 flex items-center justify-between gap-4">
           <div>
-            <p className="text-[12px] text-[#D4D4D4]">{SETTINGS.addressShort} · Бишкек</p>
+            <p className="text-[12px] text-[#171A20]">{SETTINGS.addressShort} · Бишкек</p>
             <h2
               id="booking-drawer-title"
-              className="font-display text-2xl font-light text-[#F5F5F5]"
+              className="font-display text-2xl font-light text-[#171A20]"
             >
               {confirmed ? 'Арызыңыз даяр' : 'Сеанска жазылуу'}
             </h2>
@@ -181,7 +181,7 @@ export function BookingDrawer({
             type="button"
             onClick={onClose}
             aria-label="Жабуу"
-            className="min-w-[42px] min-h-[42px] flex items-center justify-center border border-[#F5F5F5]/15 hover:border-[#D4D4D4] text-[#9A9A9A] hover:text-[#F5F5F5] rounded-sm transition-colors cursor-pointer"
+            className="min-w-[42px] min-h-[42px] flex items-center justify-center border border-[#171A20]/15 hover:border-[#171A20] text-[#5C5E62] hover:text-[#171A20] rounded-[4px] transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -191,8 +191,8 @@ export function BookingDrawer({
         {confirmed ? (
           <div className="p-6 sm:p-8 flex-1 flex flex-col justify-between gap-8">
             <div className="space-y-6">
-              <div className="p-5 bg-[#111113] border border-[#D4D4D4]/40 rounded-sm">
-                <div className="flex items-center gap-2 text-[13px] font-medium text-[#D4D4D4]">
+              <div className="p-5 bg-[#F4F4F4] border border-[#171A20]/40 rounded-[4px]">
+                <div className="flex items-center gap-2 text-[13px] font-medium text-[#171A20]">
                   <Check className="w-4 h-4" aria-hidden="true" />
                   <span>
                     {confirmed.whatsappUrl
@@ -200,7 +200,7 @@ export function BookingDrawer({
                       : 'Жазылуу үчүн бизге чалыңыз'}
                   </span>
                 </div>
-                <p className="mt-2 text-[13px] text-[#9A9A9A]">
+                <p className="mt-2 text-[13px] text-[#5C5E62]">
                   {confirmed.whatsappUrl
                     ? 'Администратор убакытты текшерип, WhatsApp аркылуу ырастайт.'
                     : `Телефон: ${SETTINGS.phoneDisplay}`}
@@ -210,82 +210,82 @@ export function BookingDrawer({
                     href={confirmed.whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-4 min-h-[46px] w-full inline-flex items-center justify-center px-6 py-3 bg-[#D4D4D4] hover:bg-[#FFFFFF] text-[#0B0B0C] text-[14px] font-semibold rounded-sm transition-colors"
+                    className="mt-4 min-h-[46px] w-full inline-flex items-center justify-center px-6 py-3 bg-[#171A20] hover:bg-[#393C41] text-white text-[14px] font-semibold rounded-[4px] transition-colors"
                   >
                     WhatsApp аркылуу жөнөтүү
                   </a>
                 ) : (
                   <a
                     href={`tel:+${SETTINGS.phone.replace(/\D/g, '')}`}
-                    className="mt-4 min-h-[46px] w-full inline-flex items-center justify-center px-6 py-3 bg-[#D4D4D4] hover:bg-[#FFFFFF] text-[#0B0B0C] text-[14px] font-semibold rounded-sm transition-colors"
+                    className="mt-4 min-h-[46px] w-full inline-flex items-center justify-center px-6 py-3 bg-[#171A20] hover:bg-[#393C41] text-white text-[14px] font-semibold rounded-[4px] transition-colors"
                   >
                     Чалуу
                   </a>
                 )}
               </div>
 
-              <dl className="divide-y divide-[#F5F5F5]/10 border-t border-b border-[#F5F5F5]/10 text-[14px]">
+              <dl className="divide-y divide-[#171A20]/10 border-t border-b border-[#171A20]/10 text-[14px]">
                 <div className="py-3.5 flex justify-between gap-4">
-                  <dt className="text-[#9A9A9A]">Кызмат</dt>
-                  <dd className="text-right font-medium text-[#F5F5F5]">
+                  <dt className="text-[#5C5E62]">Кызмат</dt>
+                  <dd className="text-right font-medium text-[#171A20]">
                     {confirmed.serviceTitle}
                   </dd>
                 </div>
                 <div className="py-3.5 flex justify-between gap-4">
-                  <dt className="text-[#9A9A9A]">Уста</dt>
-                  <dd className="text-right font-medium text-[#F5F5F5]">
+                  <dt className="text-[#5C5E62]">Уста</dt>
+                  <dd className="text-right font-medium text-[#171A20]">
                     {confirmed.barberName}
                   </dd>
                 </div>
                 <div className="py-3.5 flex justify-between gap-4">
-                  <dt className="text-[#9A9A9A]">Күнү жана убактысы</dt>
-                  <dd className="text-right font-mono tabular-nums text-[#F5F5F5]">
+                  <dt className="text-[#5C5E62]">Күнү жана убактысы</dt>
+                  <dd className="text-right tabular-nums text-[#171A20]">
                     {confirmed.dateLabel} · {confirmed.time}
                   </dd>
                 </div>
                 <div className="py-3.5 flex justify-between gap-4">
-                  <dt className="text-[#9A9A9A]">Конок</dt>
-                  <dd className="text-right text-[#F5F5F5]">
+                  <dt className="text-[#5C5E62]">Конок</dt>
+                  <dd className="text-right text-[#171A20]">
                     {confirmed.clientName} ({confirmed.clientPhone})
                   </dd>
                 </div>
                 <div className="py-3.5 flex justify-between gap-4">
-                  <dt className="text-[#9A9A9A]">Суусундук</dt>
-                  <dd className="text-right text-[#F5F5F5]">{confirmed.drink}</dd>
+                  <dt className="text-[#5C5E62]">Суусундук</dt>
+                  <dd className="text-right text-[#171A20]">{confirmed.drink}</dd>
                 </div>
                 {confirmed.productNames.length > 0 && (
                   <div className="py-3.5 flex justify-between gap-4">
-                    <dt className="text-[#9A9A9A]">Каражаттар</dt>
-                    <dd className="text-right text-[#F5F5F5]">
+                    <dt className="text-[#5C5E62]">Каражаттар</dt>
+                    <dd className="text-right text-[#171A20]">
                       {confirmed.productNames.join(', ')}
                     </dd>
                   </div>
                 )}
                 <div className="py-4 flex justify-between gap-4 items-baseline">
-                  <dt className="text-[#F5F5F5] font-semibold">Жалпы сумма</dt>
-                  <dd className="font-mono tabular-nums text-lg font-semibold text-[#D4D4D4]">
+                  <dt className="text-[#171A20] font-semibold">Жалпы сумма</dt>
+                  <dd className="tabular-nums text-lg font-semibold text-[#171A20]">
                     {formatKgs(confirmed.totalKgs)}
                   </dd>
                 </div>
               </dl>
 
-              <p className="text-[13px] text-[#9A9A9A]">
+              <p className="text-[13px] text-[#5C5E62]">
                 Дарек: {SETTINGS.addressFull}.
               </p>
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-[#F5F5F5]/10">
+            <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-[#171A20]/10">
               <button
                 type="button"
                 onClick={handleReset}
-                className="flex-1 min-h-[44px] px-5 py-2.5 border border-[#F5F5F5]/20 hover:border-[#D4D4D4] text-[#F5F5F5] text-[13px] font-medium rounded-sm transition-colors cursor-pointer"
+                className="flex-1 min-h-[44px] px-5 py-2.5 border border-[#171A20]/20 hover:border-[#171A20] text-[#171A20] text-[13px] font-medium rounded-[4px] transition-colors cursor-pointer"
               >
                 Дагы жазылуу
               </button>
               <button
                 type="button"
                 onClick={onClose}
-                className="flex-1 min-h-[44px] px-5 py-2.5 bg-[#D4D4D4] hover:bg-[#FFFFFF] text-[#0B0B0C] text-[13px] font-semibold rounded-sm transition-colors cursor-pointer"
+                className="flex-1 min-h-[44px] px-5 py-2.5 bg-[#171A20] hover:bg-[#393C41] text-white text-[13px] font-semibold rounded-[4px] transition-colors cursor-pointer"
               >
                 Бүттү
               </button>
@@ -297,7 +297,7 @@ export function BookingDrawer({
             <div className="space-y-2.5">
               <label
                 htmlFor="booking-service"
-                className="block text-[13px] font-medium text-[#F5F5F5]"
+                className="block text-[13px] font-medium text-[#171A20]"
               >
                 1. Кызматты тандаңыз
               </label>
@@ -305,7 +305,7 @@ export function BookingDrawer({
                 id="booking-service"
                 value={selectedServiceId}
                 onChange={(e) => onChangeServiceId(e.target.value)}
-                className="w-full min-h-[44px] px-3.5 py-2.5 bg-[#141416] border border-[#F5F5F5]/15 focus:border-[#D4D4D4] text-[#F5F5F5] text-[14px] rounded-sm focus:outline-none"
+                className="w-full min-h-[44px] px-3.5 py-2.5 bg-[#F4F4F4] border border-[#171A20]/15 focus:border-[#171A20] text-[#171A20] text-[14px] rounded-[4px] focus:outline-none"
               >
                 {SERVICES.map((service) => (
                   <option key={service.id} value={service.id}>
@@ -318,17 +318,17 @@ export function BookingDrawer({
 
             {/* 2. Barber */}
             <div className="space-y-2.5">
-              <span className="block text-[13px] font-medium text-[#F5F5F5]">
+              <span className="block text-[13px] font-medium text-[#171A20]">
                 2. Устаны тандаңыз
               </span>
               <div className="grid grid-cols-2 gap-2.5">
                 <button
                   type="button"
                   onClick={() => onChangeBarberId('any')}
-                  className={`min-h-[44px] px-3.5 py-2 text-left text-[13px] rounded-sm border transition-colors cursor-pointer ${
+                  className={`min-h-[44px] px-3.5 py-2 text-left text-[13px] rounded-[4px] border transition-colors cursor-pointer ${
                     selectedBarberId === 'any'
-                      ? 'bg-[#D4D4D4] text-[#0B0B0C] border-[#D4D4D4] font-semibold'
-                      : 'bg-[#141416] text-[#F5F5F5] border-[#F5F5F5]/15 hover:border-[#D4D4D4]/60'
+                      ? 'bg-[#171A20] text-white border-[#171A20] font-semibold'
+                      : 'bg-[#F4F4F4] text-[#171A20] border-[#171A20]/15 hover:border-[#171A20]/60'
                   }`}
                 >
                   Каалаган уста
@@ -340,10 +340,10 @@ export function BookingDrawer({
                       key={barber.id}
                       type="button"
                       onClick={() => onChangeBarberId(barber.id)}
-                      className={`min-h-[44px] px-3.5 py-2 text-left text-[13px] rounded-sm border transition-colors cursor-pointer ${
+                      className={`min-h-[44px] px-3.5 py-2 text-left text-[13px] rounded-[4px] border transition-colors cursor-pointer ${
                         isActive
-                          ? 'bg-[#D4D4D4] text-[#0B0B0C] border-[#D4D4D4] font-semibold'
-                          : 'bg-[#141416] text-[#F5F5F5] border-[#F5F5F5]/15 hover:border-[#D4D4D4]/60'
+                          ? 'bg-[#171A20] text-white border-[#171A20] font-semibold'
+                          : 'bg-[#F4F4F4] text-[#171A20] border-[#171A20]/15 hover:border-[#171A20]/60'
                       }`}
                     >
                       {barber.name}
@@ -355,7 +355,7 @@ export function BookingDrawer({
 
             {/* 3. Date */}
             <div className="space-y-2.5">
-              <span className="block text-[13px] font-medium text-[#F5F5F5]">
+              <span className="block text-[13px] font-medium text-[#171A20]">
                 3. Күндү белгилеңиз
               </span>
               <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
@@ -366,20 +366,20 @@ export function BookingDrawer({
                       key={day.iso}
                       type="button"
                       onClick={() => setSelectedDateIso(day.iso)}
-                      className={`min-h-[52px] px-2 py-2 flex flex-col items-center justify-center rounded-sm border transition-colors cursor-pointer ${
+                      className={`min-h-[52px] px-2 py-2 flex flex-col items-center justify-center rounded-[4px] border transition-colors cursor-pointer ${
                         isSelected
-                          ? 'bg-[#D4D4D4] text-[#0B0B0C] border-[#D4D4D4]'
-                          : 'bg-[#141416] text-[#F5F5F5] border-[#F5F5F5]/15 hover:border-[#D4D4D4]/60'
+                          ? 'bg-[#171A20] text-white border-[#171A20]'
+                          : 'bg-[#F4F4F4] text-[#171A20] border-[#171A20]/15 hover:border-[#171A20]/60'
                       }`}
                     >
                       <span
                         className={`text-[11px] ${
-                          isSelected ? 'text-[#0B0B0C]/80 font-medium' : 'text-[#9A9A9A]'
+                          isSelected ? 'text-white/80 font-medium' : 'text-[#5C5E62]'
                         }`}
                       >
                         {day.weekday}
                       </span>
-                      <span className="font-mono tabular-nums text-[12px] font-semibold mt-0.5">
+                      <span className="tabular-nums text-[12px] font-semibold mt-0.5">
                         {day.dayLabel}
                       </span>
                     </button>
@@ -390,11 +390,11 @@ export function BookingDrawer({
 
             {/* 4. Time */}
             <div className="space-y-2.5">
-              <span className="block text-[13px] font-medium text-[#F5F5F5]">
+              <span className="block text-[13px] font-medium text-[#171A20]">
                 4. Бош убакыттар
               </span>
               {TIME_SLOTS.every((time) => isSlotTaken(selectedBarberId, selectedDateIso, time)) && (
-                <p className="text-[13px] text-[#9A9A9A]">
+                <p className="text-[13px] text-[#5C5E62]">
                   Бул күнү бош убакыт жок. Башка күндү же устаны тандаңыз.
                 </p>
               )}
@@ -409,12 +409,12 @@ export function BookingDrawer({
                       type="button"
                       disabled={isOccupied}
                       onClick={() => setSelectedTime(time)}
-                      className={`min-h-[40px] px-2 py-2 font-mono tabular-nums text-[13px] rounded-sm border transition-colors ${
+                      className={`min-h-[40px] px-2 py-2 tabular-nums text-[13px] rounded-[4px] border transition-colors ${
                         isOccupied
-                          ? 'bg-[#0B0B0C] text-[#9A9A9A]/35 border-[#F5F5F5]/5 line-through cursor-not-allowed'
+                          ? 'bg-white text-[#5C5E62]/35 border-[#171A20]/5 line-through cursor-not-allowed'
                           : isSelected
-                            ? 'bg-[#D4D4D4] text-[#0B0B0C] border-[#D4D4D4] font-semibold cursor-pointer'
-                            : 'bg-[#141416] text-[#F5F5F5] border-[#F5F5F5]/15 hover:border-[#D4D4D4]/60 cursor-pointer'
+                            ? 'bg-[#171A20] text-white border-[#171A20] font-semibold cursor-pointer'
+                            : 'bg-[#F4F4F4] text-[#171A20] border-[#171A20]/15 hover:border-[#171A20]/60 cursor-pointer'
                       }`}
                     >
                       {time}
@@ -425,8 +425,8 @@ export function BookingDrawer({
             </div>
 
             {/* 5. Complimentary Drink & Optional Apothecary */}
-            <div className="space-y-3 pt-2 border-t border-[#F5F5F5]/10">
-              <span className="block text-[13px] font-medium text-[#F5F5F5]">
+            <div className="space-y-3 pt-2 border-t border-[#171A20]/10">
+              <span className="block text-[13px] font-medium text-[#171A20]">
                 Кошумча суусундук (акысыз)
               </span>
               <div className="flex flex-wrap gap-2">
@@ -435,10 +435,10 @@ export function BookingDrawer({
                     key={item}
                     type="button"
                     onClick={() => setDrink(item)}
-                    className={`min-h-[36px] px-3.5 py-1.5 text-[12px] rounded-sm border transition-colors cursor-pointer ${
+                    className={`min-h-[36px] px-3.5 py-1.5 text-[12px] rounded-[4px] border transition-colors cursor-pointer ${
                       drink === item
-                        ? 'bg-[#F5F5F5] text-[#0B0B0C] border-[#F5F5F5] font-semibold'
-                        : 'bg-[#141416] text-[#9A9A9A] border-[#F5F5F5]/15 hover:text-[#F5F5F5]'
+                        ? 'bg-[#171A20] text-white border-[#171A20] font-semibold'
+                        : 'bg-[#F4F4F4] text-[#5C5E62] border-[#171A20]/15 hover:text-[#171A20]'
                     }`}
                   >
                     {item}
@@ -448,25 +448,25 @@ export function BookingDrawer({
 
               {selectedProducts.length > 0 && (
                 <div className="pt-2 space-y-2">
-                  <span className="block text-[12px] text-[#9A9A9A]">
+                  <span className="block text-[12px] text-[#5C5E62]">
                     Бронго кошулган каражаттар:
                   </span>
                   <div className="space-y-1.5">
                     {selectedProducts.map((product) => (
                       <div
                         key={product.id}
-                        className="flex items-center justify-between text-[13px] bg-[#141416] px-3 py-2 border border-[#F5F5F5]/10 rounded-sm"
+                        className="flex items-center justify-between text-[13px] bg-[#F4F4F4] px-3 py-2 border border-[#171A20]/10 rounded-[4px]"
                       >
-                        <span className="text-[#F5F5F5]">{product.name}</span>
+                        <span className="text-[#171A20]">{product.name}</span>
                         <div className="flex items-center gap-3 shrink-0">
-                          <span className="font-mono tabular-nums text-[#D4D4D4]">
+                          <span className="tabular-nums text-[#171A20]">
                             {formatKgs(product.priceKgs)}
                           </span>
                           <button
                             type="button"
                             onClick={() => onToggleProductId(product.id)}
                             aria-label={`${product.name} өчүрүү`}
-                            className="text-[#9A9A9A] hover:text-[#F5F5F5] cursor-pointer"
+                            className="text-[#5C5E62] hover:text-[#171A20] cursor-pointer"
                           >
                             <X className="w-3.5 h-3.5" />
                           </button>
@@ -479,12 +479,12 @@ export function BookingDrawer({
             </div>
 
             {/* 6. Contact Info */}
-            <div className="space-y-4 pt-2 border-t border-[#F5F5F5]/10">
+            <div className="space-y-4 pt-2 border-t border-[#171A20]/10">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label
                     htmlFor="client-name"
-                    className="block text-[12px] text-[#9A9A9A] mb-1.5"
+                    className="block text-[12px] text-[#5C5E62] mb-1.5"
                   >
                     Аты-жөнүңүз
                   </label>
@@ -495,13 +495,13 @@ export function BookingDrawer({
                     placeholder="Мисалы: Нурлан"
                     value={clientName}
                     onChange={(e) => setClientName(e.target.value)}
-                    className="w-full min-h-[42px] px-3.5 py-2 bg-[#141416] border border-[#F5F5F5]/15 focus:border-[#D4D4D4] text-[#F5F5F5] placeholder:text-[#9A9A9A]/50 text-[14px] rounded-sm focus:outline-none"
+                    className="w-full min-h-[42px] px-3.5 py-2 bg-[#F4F4F4] border border-[#171A20]/15 focus:border-[#171A20] text-[#171A20] placeholder:text-[#5C5E62]/50 text-[14px] rounded-[4px] focus:outline-none"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="client-phone"
-                    className="block text-[12px] text-[#9A9A9A] mb-1.5"
+                    className="block text-[12px] text-[#5C5E62] mb-1.5"
                   >
                     Телефон номери
                   </label>
@@ -512,7 +512,7 @@ export function BookingDrawer({
                     placeholder="+996 555 123 456"
                     value={clientPhone}
                     onChange={(e) => setClientPhone(e.target.value)}
-                    className="w-full min-h-[42px] px-3.5 py-2 font-mono tabular-nums bg-[#141416] border border-[#F5F5F5]/15 focus:border-[#D4D4D4] text-[#F5F5F5] placeholder:text-[#9A9A9A]/50 text-[14px] rounded-sm focus:outline-none"
+                    className="w-full min-h-[42px] px-3.5 py-2 tabular-nums bg-[#F4F4F4] border border-[#171A20]/15 focus:border-[#171A20] text-[#171A20] placeholder:text-[#5C5E62]/50 text-[14px] rounded-[4px] focus:outline-none"
                   />
                 </div>
               </div>
@@ -520,7 +520,7 @@ export function BookingDrawer({
               {formError && (
                 <p
                   role="alert"
-                  className="text-[13px] text-[#E57373] bg-[#E57373]/10 border border-[#E57373]/30 px-3.5 py-2.5 rounded-sm"
+                  className="text-[13px] text-[#E57373] bg-[#E57373]/10 border border-[#E57373]/30 px-3.5 py-2.5 rounded-[4px]"
                 >
                   {formError}
                 </p>
@@ -528,17 +528,17 @@ export function BookingDrawer({
             </div>
 
             {/* Footer Submit */}
-            <div className="pt-4 border-t border-[#F5F5F5]/10 flex items-center justify-between gap-4">
+            <div className="pt-4 border-t border-[#171A20]/10 flex items-center justify-between gap-4">
               <div>
-                <div className="text-[12px] text-[#9A9A9A]">Болжолдуу баа</div>
-                <div className="font-mono tabular-nums text-lg font-semibold text-[#F5F5F5]">
+                <div className="text-[12px] text-[#5C5E62]">Болжолдуу баа</div>
+                <div className="tabular-nums text-lg font-semibold text-[#171A20]">
                   {formatKgs(totalKgs)}
                 </div>
               </div>
 
               <button
                 type="submit"
-                className="min-h-[46px] px-7 py-3 bg-[#D4D4D4] hover:bg-[#FFFFFF] text-[#0B0B0C] text-[14px] font-semibold rounded-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5F5F5]"
+                className="min-h-[46px] px-7 py-3 bg-[#171A20] hover:bg-[#393C41] text-white text-[14px] font-semibold rounded-[4px] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3E6AE1]"
               >
                 Ырастоо
               </button>
