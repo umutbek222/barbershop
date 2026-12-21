@@ -50,7 +50,7 @@ type PanelProps = {
   id?: string;
   image: string;
   alt: string;
-  title: string;
+  title?: string;
   subtitle?: ReactNode;
   stats?: { value: string; label: string }[];
   children: ReactNode;
@@ -73,9 +73,11 @@ export function Panel({ id, image, alt, title, subtitle, stats, children, priori
       />
       <div className="relative h-full flex flex-col items-center justify-between text-center px-6 pt-[18vh] pb-10 sm:pb-14">
         <div>
-          <h2 className="font-display text-[40px] sm:text-[52px] font-medium leading-[1.1] text-white text-balance">
-            {title}
-          </h2>
+          {title && (
+            <h2 className="font-display text-[40px] sm:text-[52px] font-medium leading-[1.1] text-white text-balance">
+              {title}
+            </h2>
+          )}
           {subtitle && <div className="mt-2 text-[15px] sm:text-[16px] text-white/90">{subtitle}</div>}
         </div>
         <div className="w-full flex flex-col items-center gap-8">

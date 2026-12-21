@@ -15,8 +15,6 @@ export function HeroSection({ onOpenBooking }: HeroSectionProps) {
     <Panel
       image="src/assets/images/hero_barbershop_bishkek_1796547595081.jpg"
       alt="MEN SPACE"
-      title={t('hero.title')}
-      subtitle={`${p(SETTINGS, 'addressShort')} · ${t('hero.city')}`}
       priority
       stats={[
         { value: `${SERVICES.length}`, label: t('hero.services') },
@@ -25,6 +23,7 @@ export function HeroSection({ onOpenBooking }: HeroSectionProps) {
         ...(BOOKING_WHATSAPP ? [{ value: t('hero.online'), label: t('hero.viaWhatsapp') }] : []),
       ]}
     >
+      <h1 className="sr-only">{`MEN SPACE — ${t('hero.title')}, ${p(SETTINGS, 'addressShort')}`}</h1>
       <Btn variant="dark" wide onClick={onOpenBooking}>
         {t('cta.bookOnline')}
       </Btn>
