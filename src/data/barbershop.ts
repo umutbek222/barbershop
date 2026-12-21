@@ -177,6 +177,16 @@ export function isSlotTaken(barberId: string, dateIso: string, time: string, now
 
 /** WhatsApp number that receives bookings (digits only), or '' if not set in the admin panel. */
 export const BOOKING_WHATSAPP = String(SETTINGS.whatsapp ?? '').replace(/\D/g, '');
+export const WHATSAPP_URL = BOOKING_WHATSAPP ? `https://wa.me/${BOOKING_WHATSAPP}` : '';
+export const WHATSAPP_DISPLAY = BOOKING_WHATSAPP.length === 12
+  ? `+${BOOKING_WHATSAPP.slice(0, 3)} ${BOOKING_WHATSAPP.slice(3, 6)} ${BOOKING_WHATSAPP.slice(6, 9)} ${BOOKING_WHATSAPP.slice(9)}`
+  : BOOKING_WHATSAPP ? `+${BOOKING_WHATSAPP}` : '';
+const igRaw = String(SETTINGS.instagram ?? '').trim();
+export const INSTAGRAM_HANDLE = igRaw
+  .replace(/^https?:\/\/(www\.)?instagram\.com\//i, '')
+  .replace(/^@/, '')
+  .split(/[/?#]/)[0];
+export const INSTAGRAM_URL = INSTAGRAM_HANDLE ? `https://www.instagram.com/${INSTAGRAM_HANDLE}/` : '';
 
 export function localIsoDate(d: Date): string {
   const pad = (n: number) => String(n).padStart(2, '0');

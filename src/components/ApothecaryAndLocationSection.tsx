@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Check, Copy, MapPin, Phone, Plus } from 'lucide-react';
-import { APOTHECARY_ITEMS, ApothecaryItem, SETTINGS, formatKgs, telHref } from '../data/barbershop';
+import { AtSign, Check, Copy, MapPin, MessageCircle, Phone, Plus } from 'lucide-react';
+import { APOTHECARY_ITEMS, ApothecaryItem, INSTAGRAM_HANDLE, INSTAGRAM_URL, SETTINGS, WHATSAPP_DISPLAY, WHATSAPP_URL, formatKgs, telHref } from '../data/barbershop';
 import { ResilientImage } from './ResilientImage';
 import { AddressMaps } from './AddressMaps';
 
@@ -195,10 +195,44 @@ export function ApothecaryAndLocationSection({
                 >
                   {SETTINGS.phoneDisplay}
                 </a>
-                <div className="text-[13px] text-[#9A9A9A]">
-                  WhatsApp жана түз чалуулар
-                </div>
+                <div className="text-[13px] text-[#9A9A9A]">Түз чалуулар</div>
               </div>
+
+              {WHATSAPP_URL && (
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2 text-[12px] text-[#9A9A9A]">
+                    <MessageCircle className="w-3.5 h-3.5 text-[#D4D4D4]" aria-hidden="true" />
+                    <span>WhatsApp</span>
+                  </div>
+                  <a
+                    href={WHATSAPP_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block font-mono tabular-nums text-[15px] font-medium text-[#F5F5F5] hover:text-[#D4D4D4] transition-colors"
+                  >
+                    {WHATSAPP_DISPLAY}
+                  </a>
+                  <div className="text-[13px] text-[#9A9A9A]">Жазылуу жана суроолор</div>
+                </div>
+              )}
+
+              {INSTAGRAM_URL && (
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2 text-[12px] text-[#9A9A9A]">
+                    <AtSign className="w-3.5 h-3.5 text-[#D4D4D4]" aria-hidden="true" />
+                    <span>Instagram</span>
+                  </div>
+                  <a
+                    href={INSTAGRAM_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block text-[15px] font-medium text-[#F5F5F5] hover:text-[#D4D4D4] transition-colors break-all"
+                  >
+                    @{INSTAGRAM_HANDLE}
+                  </a>
+                  <div className="text-[13px] text-[#9A9A9A]">Иштерибиз жана жаңылыктар</div>
+                </div>
+              )}
 
               <div className="sm:col-span-2 pt-5 border-t border-[#F5F5F5]/10 flex flex-wrap items-center justify-between gap-4 text-[13px]">
                 <div>

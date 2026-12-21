@@ -1,4 +1,4 @@
-import { SETTINGS, telHref } from '../data/barbershop';
+import { INSTAGRAM_URL, SETTINGS, WHATSAPP_URL, telHref } from '../data/barbershop';
 import { Logo } from './Logo';
 
 export function Footer() {
@@ -23,6 +23,16 @@ export function Footer() {
           <a href={telHref(SETTINGS.phone)} className="font-mono tabular-nums hover:text-[#F5F5F5] transition-colors">
             {SETTINGS.phoneDisplay}
           </a>
+          {WHATSAPP_URL && (
+            <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="hover:text-[#F5F5F5] transition-colors">
+              WhatsApp
+            </a>
+          )}
+          {INSTAGRAM_URL && (
+            <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="hover:text-[#F5F5F5] transition-colors">
+              Instagram
+            </a>
+          )}
           <span>© {new Date().getFullYear()} MEN SPACE</span>
         </div>
       </div>

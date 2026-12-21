@@ -28,7 +28,7 @@ collections:
           - { name: phoneDisplay, label: 'Телефон (как показать на сайте)', widget: string, hint: 'Например: +996 (555) 420-800' }
           - { name: phone, label: 'Телефон для звонка (только цифры)', widget: string, hint: 'Например: +996555420800' }
           - { name: whatsapp, label: 'WhatsApp для записей (номер, только цифры)', widget: string, required: false, hint: 'Например: 996555420800. Сюда будут приходить записи с сайта. Если пусто — клиенту предложат позвонить.' }
-          - { name: instagram, label: 'Instagram (ссылка)', widget: string, required: false, hint: 'Пока не используется на сайте.' }
+          - { name: instagram, label: 'Instagram', widget: string, required: false, hint: 'Имя аккаунта (например menspace.barbershop) или ссылка' }
           - { name: addressShort, label: 'Адрес коротко', widget: string, hint: 'Например: Эркиндик бульвары, 42' }
           - { name: addressFull, label: 'Адрес полностью', widget: string, hint: 'Например: Бишкек ш., Эркиндик бульвары, 42' }
           - { name: addressNote, label: 'Как найти (под адресом)', widget: string, required: false }
